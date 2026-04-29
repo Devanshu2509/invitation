@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@300;400;500;600;700&family=Koulen&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-cormorant: "Cormorant Upright", serif;
+  --font-koulen: "Koulen", sans-serif;
+}
+
+@keyframes scroll-down {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
