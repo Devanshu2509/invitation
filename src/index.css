@@ -4,6 +4,17 @@
 @theme {
   --font-cormorant: "Cormorant Upright", serif;
   --font-koulen: "Koulen", sans-serif;
+  
+  --color-brand-primary: var(--theme-primary);
+  --color-brand-secondary: var(--theme-secondary);
+  --color-brand-background: var(--theme-background);
+  --color-brand-text-primary: var(--theme-text-primary);
+  --color-brand-text-secondary: var(--theme-text-secondary);
+  --color-brand-accent: var(--theme-accent);
+
+  --font-brand-heading: var(--theme-font-heading);
+  --font-brand-body: var(--theme-font-body);
+  --font-brand-accent: var(--theme-font-accent);
 }
 
 @keyframes scroll-down {

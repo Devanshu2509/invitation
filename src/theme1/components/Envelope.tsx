@@ -2,13 +2,18 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
-export default function Envelope({ data, onOpen, onInitOpen }) {
+export default function Envelope({ config = {}, props = {}, onOpen, onInitOpen, ...other }: any) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const topHalfRef = useRef<HTMLDivElement | null>(null);
   const bottomHalfRef = useRef<HTMLDivElement | null>(null);
   const sealRef = useRef<HTMLButtonElement | null>(null);
 
   const [isOpening, setIsOpening] = useState(false);
+
+  const isBuilder = other.mode === 'builder';
+  const envelopeColor = props.envelopeColor || '#D0B4B4';
+  const iconColor = props.iconColor || '#735050';
+  const buttonText = props.buttonText || 'Tap to Open';
 
   const { contextSafe } = useGSAP(() => {
     gsap.set(topHalfRef.current, {
@@ -41,7 +46,12 @@ export default function Envelope({ data, onOpen, onInitOpen }) {
     const tl = gsap.timeline({
       defaults: { force3D: true },
       onComplete: () => {
-        setTimeout(() => onOpen?.(), 250);
+        setTimeout(() => {
+          onOpen?.();
+          import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+            ScrollTrigger.refresh();
+          });
+        }, 250);
       }
     });
 
@@ -65,26 +75,30 @@ export default function Envelope({ data, onOpen, onInitOpen }) {
         yPercent: 110,
         duration: 1.15,
         ease: 'power3.inOut'
-      }, '<')
-      .to(containerRef.current, {
+      }, '<');
+
+    if (!isBuilder) {
+      tl.to(containerRef.current, {
         opacity: 0,
         duration: 0.35,
         ease: 'power2.out'
       }, '-=0.35');
+    }
   });
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_#FFFFFF_0%,_#FDF5F5_100%)] overflow-hidden"
+      className={`${isBuilder ? 'relative h-[80vh] my-12 rounded-3xl shadow-2xl border-4 border-dashed border-indigo-200/50' : 'fixed inset-0'} z-[200] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_#FFFFFF_0%,_#FDF5F5_100%)] overflow-hidden ${isOpening && !isBuilder ? 'pointer-events-none' : ''}`}
     >
       {/* Top Half */}
       <div
         ref={topHalfRef}
-        className="absolute top-[-50%] left-1/2 w-[110vw] md:w-[60vw] lg:w-[70vw] h-full bg-[#D0B4B4] rounded-[50%] shadow-[0_4px_24px_rgba(0,0,0,0.06)]"
+        className="absolute top-[-50%] left-1/2 w-[110vw] md:w-[60vw] lg:w-[70vw] h-full rounded-[50%] shadow-[0_4px_24px_rgba(0,0,0,0.06)] transition-colors duration-500"
+        style={{ backgroundColor: envelopeColor }}
       >
         <div className="absolute bottom-[10%] md:bottom-[12%] left-1/2 -translate-x-1/2 flex flex-col items-center">
-          <div className="w-50 h-50 md:w-60 md:h-60 text-[#735050] flex items-center justify-center opacity-90 mb-3">
+          <div className="w-48 h-48 md:w-60 md:h-60 flex items-center justify-center opacity-90 mb-3 transition-colors duration-500" style={{ color: iconColor }}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 864" preserveAspectRatio="xMidYMid meet" className="w-full h-full">
               <g transform="translate(0.000000,864.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
                 <path d="M4052 8291 c-51 -24 -252 -217 -252 -242 0 -26 42 -51 73 -44 14 4 54 27 88 51 74 52 109 57 109 18 0 -19 -20 -48 -70 -101 -44 -47 -83 -102 -106 -148 -35 -71 -36 -78 -32 -153 4 -62 10 -89 31 -125 118 -201 469 -249 701 -96 90 60 144 179 133 290 -13 123 -73 220 -161 260 -50 23 -159 25 -209 4 -78 -33 -127 -115 -112 -191 7 -38 58 -99 115 -136 25 -16 25 -16 5 -32 -46 -36 -158 -47 -218 -22 -50 21 -87 70 -87 117 0 54 18 93 93 201 36 51 72 110 81 132 60 144 -52 277 -182 217z"></path>
@@ -107,7 +121,7 @@ export default function Envelope({ data, onOpen, onInitOpen }) {
               </g>
             </svg>
           </div>
-          <p className="text-[#735050] font-cormorant font-bold tracking-widest text-sm md:text-lg whitespace-nowrap">
+          <p className="font-cormorant font-bold tracking-widest text-sm md:text-lg whitespace-nowrap transition-colors duration-500" style={{ color: iconColor }}>
             || श्री गणेशाय नमः ||
           </p>
         </div>
@@ -129,19 +143,22 @@ export default function Envelope({ data, onOpen, onInitOpen }) {
             </radialGradient>
           </defs>
         </svg>
-        <span className="relative z-10 leading-tight group-hover:scale-105 transition-transform duration-300 text-center text-white/95">
-          Tap to<br/>Open
+        <span className="relative z-10 leading-tight group-hover:scale-105 transition-transform duration-300 text-center text-white/95 uppercase tracking-[0.2em] text-[10px] font-bold">
+          {buttonText.split(' ').map((word, i) => (
+            <span key={i} className="block">{word}</span>
+          ))}
         </span>
       </button>
 
       {/* Bottom Half */}
       <div
         ref={bottomHalfRef}
-        className="absolute bottom-[-50%] left-1/2 w-[110vw] md:w-[60vw] lg:w-[70vw] h-full bg-[#D0B4B4] rounded-[50%] shadow-[0_-4px_24px_rgba(0,0,0,0.06)]"
+        className="absolute bottom-[-50%] left-1/2 w-[110vw] md:w-[60vw] lg:w-[70vw] h-full rounded-[50%] shadow-[0_-4px_24px_rgba(0,0,0,0.06)] transition-colors duration-500"
+        style={{ backgroundColor: envelopeColor }}
       >
         <div className="absolute top-[44%] md:top-[46%] left-1/2 -translate-x-1/2 flex items-center justify-center w-full">
-          <p className="text-[#735050]/80 text-lg italic font-cormorant whitespace-nowrap">
-            An Invite Crafted By <span className="underline decoration-1 underline-offset-4">Aamantran</span>
+          <p className="text-lg italic font-cormorant whitespace-nowrap opacity-80 transition-colors duration-500" style={{ color: iconColor }}>
+            An Invite Crafted By <span className="underline decoration-1 underline-offset-4 font-bold">Aamantran</span>
           </p>
         </div>
       </div>
