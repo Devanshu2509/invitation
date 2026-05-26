@@ -18,14 +18,15 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
   };
 
   const navItems = [
-    { id: 'invitations', label: 'Your Invitations', icon: LayoutDashboard },
-    { id: 'demos', label: 'Demos & Templates', icon: Library },
-    { id: 'links', label: 'Your Links', icon: LinkIcon },
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'invitations', label: 'Invitations', icon: Library },
+    { id: 'demos', label: 'Themes', icon: Sparkles },
+    { id: 'links', label: 'Links', icon: LinkIcon },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col min-h-screen font-sans border-r border-slate-800">
+    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col h-full font-sans border-r border-slate-800">
       {/* Brand */}
       <div className="h-16 flex items-center px-6 border-b border-slate-800">
         <Sparkles className="w-6 h-6 text-indigo-400 mr-2" />
@@ -41,10 +42,10 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center px-3 py-2.5 rounded-lg transition-colors text-sm font-medium ${
-                isActive 
-                  ? 'bg-indigo-600 text-white' 
-                  : 'hover:bg-slate-800 hover:text-white'
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                activeTab === item.id 
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20' 
+                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
               }`}
             >
               <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-indigo-200' : 'text-slate-500'}`} />

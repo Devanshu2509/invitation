@@ -25,7 +25,31 @@ const ModernMinimal = {
   countdown: lazy(() => import('../theme1/components/Countdown')),
 };
 
+// Theme 3: Sophisticated Reception
+const SophisticatedReception = {
+  envelope: lazy(() => import('../theme3/components/Envelope')),
+  hero: lazy(() => import('../theme3/components/Hero')),
+  story: lazy(() => import('../theme3/components/Story')),
+  events: lazy(() => import('../theme3/components/Events')),
+  gallery: lazy(() => import('../theme3/components/Gallery')),
+  countdown: lazy(() => import('../theme3/components/Countdown')),
+  music: lazy(() => import('../theme1/components/MusicToggle')),
+};
+
+// Theme 4: Aesthetic Birthday
+const AestheticBirthday = {
+  envelope: lazy(() => import('../theme4/components/Envelope')),
+  hero: lazy(() => import('../theme4/components/Hero')),
+  story: lazy(() => import('../theme4/components/Story')),
+  events: lazy(() => import('../theme4/components/Events')),
+  gallery: lazy(() => import('../theme4/components/Gallery')),
+  countdown: lazy(() => import('../theme4/components/Countdown')),
+  music: lazy(() => import('../theme1/components/MusicToggle')),
+};
+
 export const BlockRegistry: Record<string, Record<string, React.ComponentType<any>>> = {
   'royal-indian': RoyalIndian,
   'modern-minimal': ModernMinimal,
+  'sophisticated-reception': SophisticatedReception,
+  'aesthetic-birthday': AestheticBirthday,
 };

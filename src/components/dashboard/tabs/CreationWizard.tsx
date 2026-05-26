@@ -14,62 +14,14 @@ const CATEGORIES = [
   { id: 'reception', label: 'Reception', icon: PartyPopper, color: 'bg-amber-50 text-amber-600', description: 'Sleek & modern party invites' },
 ];
 
-const THEME_DETAILS: Record<string, any> = {
-  'royal-indian': {
-    id: 'royal-indian',
-    colors: {
-      primary: '#7B1113',
-      secondary: '#D4AF37',
-      background: '#FDFBF7',
-      textPrimary: '#2C2C2C',
-      textSecondary: '#5A5A5A',
-      accent: '#E6C27A'
-    },
-    fonts: {
-      heading: '"Playfair Display", serif',
-      body: '"Lato", sans-serif',
-      accent: '"Great Vibes", cursive'
-    }
-  },
-  'modern-minimal': {
-    id: 'modern-minimal',
-    colors: {
-      primary: '#020617',
-      secondary: '#94A3B8',
-      background: '#020617',
-      textPrimary: '#F8FAFC',
-      textSecondary: '#94A3B8',
-      accent: '#38BDF8',
-      surface: '#0F172A'
-    },
-    fonts: {
-      heading: '"Inter", sans-serif',
-      body: '"Inter", sans-serif',
-      accent: '"Inter", sans-serif'
-    }
-  },
-  'birthday-fun': {
-    id: 'birthday-fun',
-    colors: {
-      primary: '#6366F1',
-      secondary: '#EC4899',
-      background: '#FFFFFF',
-      textPrimary: '#1E293B',
-      textSecondary: '#64748B',
-      accent: '#F59E0B'
-    },
-    fonts: {
-      heading: '"Outfit", sans-serif',
-      body: '"Outfit", sans-serif',
-      accent: '"Outfit", sans-serif'
-    }
-  }
-};
+
 
 const THEMES = [
   { id: 'royal-indian', label: 'Royal Indian', category: 'wedding', image: 'https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/royal-indian' },
   { id: 'modern-minimal', label: 'Modern Minimal', category: 'wedding', image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/modern-minimal' },
-  { id: 'birthday-fun', label: 'Birthday Fun', category: 'birthday', image: 'https://images.unsplash.com/photo-1530103862676-fa392231633a?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/birthday-fun' },
+  { id: 'sophisticated-reception', label: 'Sophisticated Reception', category: 'reception', image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/sophisticated-reception' },
+  { id: 'aesthetic-birthday', label: 'Aesthetic Birthday', category: 'birthday', image: 'https://images.unsplash.com/photo-1530103862676-fa392231633a?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/aesthetic-birthday' },
+  { id: 'birthday-fun', label: 'Birthday Fun', category: 'birthday', image: 'https://images.unsplash.com/photo-1558636508-e0ee97247067?auto=format&fit=crop&w=800&q=80', previewUrl: '/demo/birthday-fun' },
 ];
 
 export default function CreationWizard({ onCancel, onCreate, initialStep = 1, initialThemeId }: CreationWizardProps) {
@@ -92,14 +44,11 @@ export default function CreationWizard({ onCancel, onCreate, initialStep = 1, in
     e.preventDefault();
     setCreating(true);
     
-    // Get full theme object including colors
-    const themeConfig = THEME_DETAILS[selectedThemeId] || THEME_DETAILS['royal-indian'];
-    
     await onCreate({ 
       title, 
       slug, 
       category: selectedCategory, 
-      theme: themeConfig 
+      theme: selectedThemeId 
     });
     setCreating(false);
   };

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -10,19 +11,24 @@ export default function PhotoGallery({ props = {}, ...other }: any) {
   const images = props?.images || other.images || [];
   const heading = props?.heading || other.heading || "Captured Moments";
 
-  useGSAP(() => {
-    gsap.from(".gallery-img", {
-      scale: 0.9,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 80%",
-      }
-    });
-  }, { scope: containerRef });
+  useBuilderSafeGSAP(
+    undefined,
+    // Scroll-triggered — only in live mode
+    () => {
+      gsap.from(".gallery-img", {
+        scale: 0.9,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 85%",
+        }
+      });
+    },
+    { scope: containerRef }
+  );
 
   return (
     <section ref={containerRef} className="py-24 bg-[#020617] border-t-[1px] border-[#1E293B]">

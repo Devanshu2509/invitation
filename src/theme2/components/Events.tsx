@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -11,30 +12,35 @@ export default function Events({ props = {}, ...other }: any) {
   const heading = props?.heading || other.heading || "Order of Events";
   const subheading = props?.subheading || other.subheading || "The Evening's Flow";
 
-  useGSAP(() => {
-    gsap.from(".event-node", {
-      x: (index) => index % 2 === 0 ? -50 : 50,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.3,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 75%",
-      }
-    });
+  useBuilderSafeGSAP(
+    undefined,
+    // Scroll-triggered — only in live mode
+    () => {
+      gsap.from(".event-node", {
+        x: (index) => index % 2 === 0 ? -50 : 50,
+        opacity: 0,
+        duration: 1.2,
+        stagger: 0.3,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 85%",
+        }
+      });
 
-    gsap.from(".timeline-line", {
-      scaleY: 0,
-      transformOrigin: "top center",
-      duration: 2,
-      ease: "power3.inOut",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 60%",
-      }
-    });
-  }, { scope: containerRef });
+      gsap.from(".timeline-line", {
+        scaleY: 0,
+        transformOrigin: "top center",
+        duration: 2,
+        ease: "power3.inOut",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 70%",
+        }
+      });
+    },
+    { scope: containerRef }
+  );
 
   return (
     <section ref={containerRef} className="py-24 md:py-32 bg-[#020617] relative overflow-hidden">

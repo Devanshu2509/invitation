@@ -5,7 +5,10 @@ export default function Countdown({ config = {}, props = {} }: any) {
   const [timeLeft, setTimeLeft] = useState<any>(calculateTimeLeft());
 
   function calculateTimeLeft() {
-    const difference = +new Date(targetDate) - +new Date();
+    const d = new Date(targetDate);
+    if (isNaN(d.getTime())) return {};
+
+    const difference = +d - +new Date();
     let timeLeft: any = {};
 
     if (difference > 0) {
@@ -21,12 +24,13 @@ export default function Countdown({ config = {}, props = {} }: any) {
   }
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    setTimeLeft(calculateTimeLeft());
+    const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
 
-    return () => clearTimeout(timer);
-  }, [timeLeft]);
+    return () => clearInterval(timer);
+  }, [targetDate]);
 
   const timerComponents: any[] = [];
 

@@ -188,5 +188,75 @@ export const THEME_DEFAULTS: Record<string, any> = {
       audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
       isMusicEnabled: true
     }
+  },
+  'sophisticated-reception': {
+    theme: {
+      id: 'sophisticated-reception',
+      colors: {
+        primary: '#1E293B',    // Deep Slate/Midnight
+        secondary: '#C5A059',  // Muted Champagne Gold
+        background: '#F8FAFC', // Crisp White
+        textPrimary: '#0F172A',
+        textSecondary: '#64748B',
+        accent: '#C5A059',
+        surface: '#FFFFFF'
+      },
+      fonts: {
+        heading: '"Playfair Display", serif',
+        body: '"Inter", sans-serif',
+        accent: '"Playfair Display", serif'
+      }
+    },
+    principals: [],
+    blocks: [
+      { id: 'blk_env', type: 'envelope', props: { title: "Exclusive Invitation", subtitle: "Tap to Reveal the Evening" } },
+      { id: 'blk_hero', type: 'hero', props: { title: "The Reception", subtitle: "A NIGHT OF CELEBRATION" } },
+      { id: 'blk_story', type: 'story', props: { storyText: "We are delighted to invite you to an evening of elegance and joy as we celebrate our union." } },
+      { id: 'blk_countdown', type: 'countdown', props: { heading: "The Celebration Begins In" } },
+      { id: 'blk_gallery', type: 'gallery', props: {} },
+      { id: 'blk_events', type: 'events', props: { heading: "Evening Schedule", items: [{ id: 'e1', title: 'Arrival & Cocktails', time: '07:00 PM', venueName: 'The Foyer', date: 'Oct 25, 2026' }, { id: 'e2', title: 'Dinner & Dance', time: '08:30 PM', venueName: 'The Grand Ballroom', date: 'Oct 25, 2026' }] } },
+      { id: 'blk_music', type: 'music', props: {} }
+    ],
+    global: {
+      date: '2026-10-25T19:00:00',
+      location: 'The Grand Ballroom',
+      audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+      isMusicEnabled: true
+    }
+  },
+  'aesthetic-birthday': {
+    theme: {
+      id: 'aesthetic-birthday',
+      colors: {
+        primary: '#be185d',    // Deep Rose
+        secondary: '#fbcfe8',  // Soft Blush
+        background: '#fff1f2', // Mist Rose
+        textPrimary: '#831843',
+        textSecondary: '#be185d',
+        accent: '#f472b6',
+        surface: '#FFFFFF'
+      },
+      fonts: {
+        heading: '"Playfair Display", serif',
+        body: '"Inter", sans-serif',
+        accent: '"Playfair Display", serif'
+      }
+    },
+    principals: [],
+    blocks: [
+      { id: 'blk_env', type: 'envelope', props: { title: "A Birthday Surprise", subtitle: "Tap to Celebrate" } },
+      { id: 'blk_hero', type: 'hero', props: { title: "Twenty Five", subtitle: "CELEBRATING A MILESTONE", name: "ADITI" } },
+      { id: 'blk_story', type: 'story', props: {} },
+      { id: 'blk_countdown', type: 'countdown', props: { heading: "The Big Day Is Coming" } },
+      { id: 'blk_gallery', type: 'gallery', props: {} },
+      { id: 'blk_events', type: 'events', props: { heading: "The Party Plan", items: [{ id: 'e1', title: 'Garden Soirée', time: '06:00 PM', venueName: 'The Secret Garden', date: 'Aug 12, 2026' }, { id: 'e2', title: 'Cake & Celebration', time: '08:00 PM', venueName: 'The Main Lounge', date: 'Aug 12, 2026' }] } },
+      { id: 'blk_music', type: 'music', props: {} }
+    ],
+    global: {
+      date: '2026-08-12T18:00:00',
+      location: 'The Garden House',
+      audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+      isMusicEnabled: true
+    }
   }
 };

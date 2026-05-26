@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -17,9 +18,27 @@ const ModernDivider = () => (
 export default function StoryAndMedia({ config, props }: any) {
   const sectionRef = useRef<HTMLElement>(null);
   const targetDate = props?.targetDate || config?.global?.date || new Date().toISOString();
-  const videoUrl = props?.videoUrl;
+  const videoUrlRaw = props?.videoUrl;
   const storyText = props?.storyText;
   const familyMessage = props?.familyMessage;
+  
+  // Helper to format YouTube URLs into embed format
+  const getEmbedUrl = (url: string) => {
+    if (!url) return null;
+    if (url.includes('youtube.com/embed/')) return url;
+    
+    let videoId = '';
+    if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch')) {
+      const searchParams = new URLSearchParams(new URL(url).search);
+      videoId = searchParams.get('v') || '';
+    }
+    
+    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&mute=0&rel=0` : url;
+  };
+
+  const videoUrl = getEmbedUrl(videoUrlRaw);
   
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
@@ -43,30 +62,35 @@ export default function StoryAndMedia({ config, props }: any) {
     return () => clearInterval(timer);
   }, [targetDate]);
 
-  useGSAP(() => {
-    gsap.from(".story-reveal", {
-      y: 40,
-      opacity: 0,
-      duration: 1.5,
-      stagger: 0.15,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 75%",
-      }
-    });
+  useBuilderSafeGSAP(
+    undefined,
+    // Scroll-triggered — only in live mode
+    () => {
+      gsap.from(".story-reveal", {
+        y: 40,
+        opacity: 0,
+        duration: 1.5,
+        stagger: 0.15,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        }
+      });
 
-    gsap.to(".bg-lines", {
-      yPercent: -20,
-      ease: "none",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      }
-    });
-  }, { scope: sectionRef });
+      gsap.to(".bg-lines", {
+        yPercent: -20,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        }
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section ref={sectionRef} className="py-24 md:py-32 bg-[#020617] relative overflow-hidden border-y-[1px] border-[#1E293B]">

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -30,45 +31,50 @@ export default function Hero({ config = {}, props = {} }: any) {
     
   const heroImage = props.backgroundImageUrl || 'https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=1920&q=80';
 
-  useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+  useBuilderSafeGSAP(
+    // Entrance animations — always run
+    () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
-    tl.from('.hero-bg', { 
-      scale: 1.15, 
-      duration: 3,
-      ease: 'power2.out'
-    })
-    .from('.hero-reveal', { 
-      y: 40, 
-      opacity: 0, 
-      duration: 1.2, 
-      stagger: 0.15,
-    }, "-=2.5");
+      tl.from('.hero-bg', { 
+        scale: 1.15, 
+        duration: 3,
+        ease: 'power2.out'
+      })
+      .from('.hero-reveal', { 
+        y: 40, 
+        opacity: 0, 
+        duration: 1.2, 
+        stagger: 0.15,
+      }, "-=2.5");
+    },
+    // Scroll-triggered — only in live mode
+    () => {
+      gsap.to('.hero-bg', {
+        yPercent: 15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        }
+      });
 
-    gsap.to('.hero-bg', {
-      yPercent: 15,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      }
-    });
-
-    gsap.to(textRef.current, {
-      yPercent: -30,
-      opacity: 0,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top top',
-        end: 'center top',
-        scrub: true,
-      }
-    });
-
-  }, { scope: containerRef });
+      gsap.to(textRef.current, {
+        yPercent: -30,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: 'top top',
+          end: 'center top',
+          scrub: true,
+        }
+      });
+    },
+    { scope: containerRef }
+  );
 
   return (
     <section ref={containerRef} className="relative h-[100dvh] w-full flex flex-col items-center justify-center overflow-hidden bg-[var(--theme-background)]">

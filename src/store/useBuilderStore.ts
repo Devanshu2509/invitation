@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { DynamicEventConfig } from '../types/schema';
 import defaultSong from '../assets/songs/aj sajeya.mp3';
+import { THEME_DEFAULTS } from '../core/ThemeDefaults';
 
 const initialConfig: DynamicEventConfig = {
   slug: 'new-event',
@@ -51,9 +52,11 @@ interface BuilderStore {
   setSelectedBlockId: (id: string | null) => void;
   
   updateBlockProps: (blockId: string, newProps: any) => void;
+  resetBlockProps: (blockId: string) => void;
   updateGlobalConfig: (newGlobal: any) => void;
   updateThemeConfig: (newTheme: Partial<DynamicEventConfig['theme']>) => void;
   updateThemeColors: (colors: Partial<DynamicEventConfig['theme']['colors']>) => void;
+  resetThemeColors: () => void;
   reorderBlocks: (startIndex: number, endIndex: number) => void;
 }
 
@@ -84,6 +87,28 @@ export const useBuilderStore = create<BuilderStore>((set) => ({
       )
     }
   })),
+  
+  resetBlockProps: (blockId) => set((state) => {
+    const themeId = state.config.theme.id;
+    const defaultTheme = THEME_DEFAULTS[themeId];
+    if (!defaultTheme) return state;
+    
+    const targetBlock = state.config.blocks.find(b => b.id === blockId);
+    if (!targetBlock) return state;
+    
+    // Find the matching block type in defaults
+    const defaultBlock = defaultTheme.blocks.find((b: any) => b.type === targetBlock.type);
+    if (!defaultBlock) return state;
+    
+    return {
+      config: {
+        ...state.config,
+        blocks: state.config.blocks.map((b) => 
+          b.id === blockId ? { ...b, props: defaultBlock.props } : b
+        )
+      }
+    };
+  }),
 
   updateGlobalConfig: (newGlobal) => set((state) => ({
     config: {
@@ -111,6 +136,22 @@ export const useBuilderStore = create<BuilderStore>((set) => ({
       }
     }
   })),
+
+  resetThemeColors: () => set((state) => {
+    const themeId = state.config.theme.id;
+    const defaultTheme = THEME_DEFAULTS[themeId];
+    if (!defaultTheme) return state;
+    
+    return {
+      config: {
+        ...state.config,
+        theme: {
+          ...state.config.theme,
+          colors: defaultTheme.theme.colors
+        }
+      }
+    };
+  }),
 
   reorderBlocks: (startIndex, endIndex) => set((state) => {
     const blocks = Array.from(state.config.blocks);

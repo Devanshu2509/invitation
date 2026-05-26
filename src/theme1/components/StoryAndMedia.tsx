@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -28,7 +29,23 @@ export default function StoryAndMedia({ config, props }: any) {
   const targetDate = props?.targetDate || config?.global?.date || new Date().toISOString();
   const storyText = props?.storyText || "From our first meeting to this beautiful moment...";
   const familyMessage = props?.familyMessage || "With the divine grace of the Almighty...";
-  const videoUrl = props?.videoUrl;
+  
+  // Helper to format YouTube URLs into embed format
+  const getEmbedUrl = (url: string) => {
+    if (!url) return null;
+    if (url.includes('youtube.com/embed/')) return url;
+    
+    let videoId = '';
+    if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1].split('?')[0];
+    } else if (url.includes('youtube.com/watch')) {
+      videoId = new URLSearchParams(new URL(url).search).get('v') || '';
+    }
+    
+    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&mute=0&rel=0` : url;
+  };
+
+  const videoUrl = getEmbedUrl(props?.videoUrl);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
@@ -50,26 +67,32 @@ export default function StoryAndMedia({ config, props }: any) {
     return () => clearInterval(timer);
   }, [targetDate]);
 
-  useGSAP(() => {
-    gsap.from(".story-reveal", {
-      y: 50,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.2,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 75%",
-      }
-    });
-
-    gsap.to(".mandala-rotate", {
-      rotate: 360,
-      duration: 100,
-      repeat: -1,
-      ease: "linear",
-    });
-  }, { scope: sectionRef });
+  useBuilderSafeGSAP(
+    // Entrance: mandala rotation — always runs
+    () => {
+      gsap.to(".mandala-rotate", {
+        rotate: 360,
+        duration: 100,
+        repeat: -1,
+        ease: "linear",
+      });
+    },
+    // Scroll-triggered reveal — only in live mode
+    () => {
+      gsap.from(".story-reveal", {
+        y: 50,
+        opacity: 0,
+        duration: 1.2,
+        stagger: 0.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        }
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section ref={sectionRef} className="py-24 md:py-32 bg-gradient-to-br from-[#221C18] via-[#2F2721] to-[#1A1512] relative overflow-hidden border-y-[1px] border-[var(--theme-secondary)]/30">

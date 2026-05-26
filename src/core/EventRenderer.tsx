@@ -12,30 +12,17 @@ export const EventRenderer: React.FC = () => {
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = React.useState(false);
   const [hasStarted, setHasStarted] = React.useState(false);
-
   const containerRef = React.useRef<HTMLDivElement>(null);
 
-  // Refresh ScrollTrigger whenever config or mode changes
+  // Single clean refresh when switching to live mode
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [config, mode]);
+    if (mode === 'live') {
+      const timer = setTimeout(() => ScrollTrigger.refresh(), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [mode]);
 
-  // Handle dynamic layout changes (lazy loading, image loading, etc)
-  React.useEffect(() => {
-    if (!containerRef.current) return;
-
-    const observer = new ResizeObserver(() => {
-      ScrollTrigger.refresh();
-    });
-
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  // Sync audio element with config
+  // Sync audio
   React.useEffect(() => {
     const audio = audioRef.current;
     if (audio && config.global.audioUrl) {
@@ -45,11 +32,7 @@ export const EventRenderer: React.FC = () => {
   }, [config.global.audioUrl]);
 
   const toggleMute = (e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    
+    if (e) { e.stopPropagation(); e.preventDefault(); }
     if (audioRef.current) {
       const newMutedState = !isMuted;
       audioRef.current.muted = newMutedState;
@@ -63,38 +46,25 @@ export const EventRenderer: React.FC = () => {
 
   const handleInitPlay = () => {
     if (audioRef.current && !hasStarted && config.global.isMusicEnabled !== false) {
-      audioRef.current.play()
-        .then(() => setHasStarted(true))
-        .catch(console.error);
+      audioRef.current.play().then(() => setHasStarted(true)).catch(console.error);
     }
   };
 
   if (!config || !config.blocks || config.blocks.length === 0) {
-    return <div className="p-8 text-center text-brand-text-primary font-bold">No blocks found in event configuration.</div>;
+    return <div className="p-8 text-center text-brand-text-primary font-bold">No blocks found.</div>;
   }
-
-  const isMusicEnabled = config.global.isMusicEnabled !== false;
 
   return (
     <div ref={containerRef} className={`flex flex-col min-h-screen ${mode === 'builder' ? 'cursor-default' : ''}`}>
-      {config.global.audioUrl && isMusicEnabled && (
-        <audio 
-          ref={audioRef} 
-          loop 
-          muted={isMuted}
-          playsInline
-          className="hidden"
-        />
+      {config.global.audioUrl && config.global.isMusicEnabled !== false && (
+        <audio ref={audioRef} loop muted={isMuted} playsInline className="hidden" />
       )}
       
       {config.blocks.map((block) => {
         const ThemeBlocks = BlockRegistry[config.theme.id] || BlockRegistry['royal-indian'];
         const BlockComponent = ThemeBlocks[block.type];
 
-        if (!BlockComponent) {
-          console.warn(`No component registered for theme: ${config.theme.id}, block type: ${block.type}`);
-          return null;
-        }
+        if (!BlockComponent) return null;
 
         const isSelected = selectedBlockId === block.id;
 
@@ -126,7 +96,10 @@ export const EventRenderer: React.FC = () => {
                 isMuted={isMuted}
                 onToggle={toggleMute}
                 onInitOpen={handleInitPlay}
-                onOpen={() => {}} 
+                onOpen={() => {
+                  // Refresh after envelope opens so live scroll animations recalculate
+                  setTimeout(() => ScrollTrigger.refresh(), 300);
+                }} 
               />
             </Suspense>
           </div>

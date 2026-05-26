@@ -8,7 +8,7 @@ export default function MusicToggle({ isMuted, onToggle }: MusicToggleProps) {
     <button
       onClick={onToggle}
       // Added group to handle hover states, and z-[100] ensures it's always clickable
-      className="fixed bottom-8 right-8 z-[100] w-14 h-14 bg-gradient-to-br from-[#7B1113] to-[#4A0A0B] border-[3px] border-[#D4AF37] rounded-full flex items-center justify-center text-[#D4AF37] shadow-[0_8px_16px_rgba(0,0,0,0.4)] hover:scale-105 hover:shadow-[0_10px_20px_rgba(212,175,55,0.3)] transition-all duration-300 group overflow-hidden"
+      className="fixed bottom-8 right-8 z-[300] w-14 h-14 bg-gradient-to-br from-[#7B1113] to-[#4A0A0B] border-[3px] border-[#D4AF37] rounded-full flex items-center justify-center text-[#D4AF37] shadow-[0_8px_16px_rgba(0,0,0,0.4)] hover:scale-105 hover:shadow-[0_10px_20px_rgba(212,175,55,0.3)] transition-all duration-300 group overflow-hidden"
       aria-label={isMuted ? "Play music" : "Pause music"}
     >
       {/* Decorative inner gold ring */}

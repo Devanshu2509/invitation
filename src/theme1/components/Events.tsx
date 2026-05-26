@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,19 +11,24 @@ export default function Events({ props }: any) {
   const items = props?.items || [];
   const heading = props?.heading || "Event Itinerary";
 
-  useGSAP(() => {
-    gsap.from(".event-card", {
-      opacity: 0,
-      y: 50,
-      duration: 1,
-      stagger: 0.2,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 80%",
-      }
-    });
-  }, { scope: containerRef });
+  useBuilderSafeGSAP(
+    undefined,
+    // Scroll-triggered reveal — only in live mode
+    () => {
+      gsap.from(".event-card", {
+        opacity: 0,
+        y: 50,
+        duration: 1,
+        stagger: 0.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 85%",
+        }
+      });
+    },
+    { scope: containerRef }
+  );
 
   return (
     <section ref={containerRef} className="py-24 bg-[#FCF9F2]">
@@ -32,11 +38,11 @@ export default function Events({ props }: any) {
           <div className="w-24 h-1 bg-[var(--theme-secondary)] mx-auto"></div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {items.map((event: any) => (
             <div 
               key={event.id} 
-              className="event-card bg-white p-8 rounded-xl shadow-lg border border-[var(--theme-secondary)]/20 flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
+              className="event-card w-full md:w-[calc(33.33%-2rem)] min-w-[300px] bg-white p-8 rounded-xl shadow-lg border border-[var(--theme-secondary)]/20 flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
             >
               <div className="text-[var(--theme-secondary)] text-4xl mb-4">✧</div>
               <h3 className="text-2xl font-serif text-[var(--theme-primary)] mb-2">{event.title}</h3>

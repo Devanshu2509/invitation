@@ -3,7 +3,9 @@ import Home from './pages/Home';
 import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
 import EventPage from './pages/EventPage';
+import EditorPage from './pages/EditorPage';
 import DemoPage from './pages/DemoPage';
+import AdminPage from './pages/AdminPage';
 import './App.css';
 
 function App() {
@@ -22,8 +24,14 @@ function App() {
 
       {/* Demos */}
       <Route path="/demo/:themeId" element={<DemoPage />} />
+
+      {/* Admin Panel */}
+      <Route path="/admin" element={<AdminPage />} />
+
+      {/* Builder/Editor — owner only */}
+      <Route path="/editor/:slug" element={<EditorPage />} />
       
-      {/* Slug-based Event Pages (Public & Builder) - Must be LAST */}
+      {/* Public Live Invitation — must be LAST */}
       <Route path="/:slug" element={<EventPage />} />
       
       {/* Redirect unknown routes to home */}

@@ -16,7 +16,7 @@ export default function Envelope({ config = {}, props = {}, onOpen, ...other }: 
   const { contextSafe } = useGSAP({ scope: containerRef });
 
   const handleOpen = contextSafe(() => {
-    if (isOpening) return;
+    if (isOpening || isBuilder) return;
     setIsOpening(true);
 
     const tl = gsap.timeline({

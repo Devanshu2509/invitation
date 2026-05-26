@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -27,19 +28,25 @@ export default function RoyalIntro({ config = {}, props = {} }: any) {
   const brideImage = bride.image || 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=800&q=80';
   const groomImage = groom.image || 'https://images.unsplash.com/photo-1595152772835-219674b2a8a6?auto=format&fit=crop&w=800&q=80';
 
-  useGSAP(() => {
-    gsap.from(".reveal-item", {
-      y: 60,
-      opacity: 0,
-      duration: 1.5,
-      stagger: 0.3,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 80%",
-      }
-    });
-  }, { scope: sectionRef });
+  useBuilderSafeGSAP(
+    // No entrance animations needed
+    undefined,
+    // Scroll-triggered reveal — only in live mode
+    () => {
+      gsap.from(".reveal-item", {
+        y: 60,
+        opacity: 0,
+        duration: 1.5,
+        stagger: 0.3,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 85%",
+        }
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section ref={sectionRef} className="py-24 md:py-32 bg-[var(--theme-background)] relative overflow-hidden">

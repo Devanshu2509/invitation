@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
@@ -11,6 +11,18 @@ export default function Envelope({ config = {}, props = {}, onOpen, onInitOpen, 
   const [isOpening, setIsOpening] = useState(false);
 
   const isBuilder = other.mode === 'builder';
+  
+  // Reset state when switching modes or config changes
+  useEffect(() => {
+    setIsOpening(false);
+    if (containerRef.current) {
+      gsap.set(containerRef.current, { opacity: 1, display: 'flex' });
+    }
+    if (topHalfRef.current) gsap.set(topHalfRef.current, { yPercent: 0 });
+    if (bottomHalfRef.current) gsap.set(bottomHalfRef.current, { yPercent: 0 });
+    if (sealRef.current) gsap.set(sealRef.current, { scale: 1, opacity: 1 });
+  }, [other.mode, config.id]);
+
   const envelopeColor = props.envelopeColor || '#D0B4B4';
   const iconColor = props.iconColor || '#735050';
   const buttonText = props.buttonText || 'Tap to Open';
@@ -36,7 +48,7 @@ export default function Envelope({ config = {}, props = {}, onOpen, onInitOpen, 
   }, { scope: containerRef });
 
   const handleOpen = contextSafe(() => {
-    if (isOpening) return;
+    if (isOpening || isBuilder) return;
     setIsOpening(true);
 
     if (onInitOpen) {

@@ -19,9 +19,12 @@ export default function Header({ title }: HeaderProps) {
           <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
         </button>
         <div className="h-6 w-px bg-slate-200"></div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-slate-700">{user?.email}</span>
-          <UserCircle className="w-8 h-8 text-slate-300" />
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col items-end">
+            <span className="text-sm font-black text-slate-900 leading-tight">{user?.full_name || 'Aamantran Member'}</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{user?.email}</span>
+          </div>
+          <UserCircle className="w-9 h-9 text-slate-200" />
         </div>
       </div>
     </header>

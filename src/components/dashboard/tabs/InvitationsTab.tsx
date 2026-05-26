@@ -26,7 +26,7 @@ const CATEGORY_MAP: Record<string, any> = {
 
 export default function InvitationsTab({ initialWizardData, onWizardClose }: { initialWizardData?: any, onWizardClose?: () => void }) {
   const navigate = useNavigate();
-  const { setConfig, setMode } = useBuilderStore();
+  const { setConfig } = useBuilderStore();
   
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,8 +58,7 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
 
   const handleConfigure = (event: Event) => {
     setConfig(event.config, event.id);
-    setMode('builder');
-    navigate(`/${event.slug}`);
+    navigate(`/editor/${event.slug}`);
   };
 
   const handleDelete = async () => {
@@ -85,24 +84,7 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
         ...themeDefaults,
         title: data.title,
         slug: data.slug,
-        principals: [
-          { 
-            id: 'p1', 
-            firstName: 'Groom', 
-            lastName: 'Name', 
-            role: 'groom', 
-            bio: 'S/o Mr. & Mrs. Name',
-            image: 'https://images.unsplash.com/photo-1595152772835-219674b2a8a6?auto=format&fit=crop&w=800&q=80'
-          },
-          { 
-            id: 'p2', 
-            firstName: 'Bride', 
-            lastName: 'Name', 
-            role: 'bride', 
-            bio: 'D/o Mr. & Mrs. Name',
-            image: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=800&q=80'
-          }
-        ],
+        principals: themeDefaults.principals || [],
         global: {
           ...themeDefaults.global,
           date: new Date().toISOString()
@@ -123,6 +105,13 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
       alert('Failed to create event. Make sure the slug is unique.');
     }
   };
+
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredEvents = events.filter(e => 
+    e.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    e.slug.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   if (showWizard) {
     return (
@@ -150,34 +139,50 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
           <h2 className="text-3xl font-black text-slate-900">Your Invitations</h2>
           <p className="text-slate-500 mt-1 font-medium text-lg">Manage and grow your digital events.</p>
         </div>
-        <button 
-          onClick={() => setShowWizard(true)}
-          className="flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl hover:bg-indigo-600 transition-all shadow-xl shadow-slate-200 font-black text-lg group"
-        >
-          <Plus className="w-6 h-6 group-hover:rotate-90 transition-transform" />
-          Create New Event
-        </button>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+               <LinkIcon className="w-4 h-4" />
+            </span>
+            <input 
+              type="text" 
+              placeholder="Search invitations..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-11 pr-6 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-200 outline-none transition-all w-full sm:w-64"
+            />
+          </div>
+          <button 
+            onClick={() => setShowWizard(true)}
+            className="flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl hover:bg-indigo-600 transition-all shadow-xl shadow-slate-200 font-black group"
+          >
+            <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
+            New Event
+          </button>
+        </div>
       </div>
 
-      {events.length === 0 ? (
+      {filteredEvents.length === 0 ? (
         <div className="bg-white rounded-[40px] border border-slate-50 p-20 text-center flex flex-col items-center shadow-sm">
           <div className="w-32 h-32 bg-indigo-50 rounded-[40px] flex items-center justify-center mb-8 rotate-3">
             <Calendar className="w-16 h-16 text-indigo-500 -rotate-3" />
           </div>
-          <h3 className="text-3xl font-black text-slate-900 mb-4">Empty Gallery</h3>
+          <h3 className="text-3xl font-black text-slate-900 mb-4">{searchTerm ? 'No results found' : 'Empty Gallery'}</h3>
           <p className="text-slate-500 max-w-md mx-auto mb-10 text-xl leading-relaxed">
-            Ready to wow your guests? Start by creating your first premium digital invitation.
+            {searchTerm ? `We couldn't find any invitations matching "${searchTerm}"` : 'Ready to wow your guests? Start by creating your first premium digital invitation.'}
           </p>
-          <button 
-            onClick={() => setShowWizard(true)}
-            className="flex items-center gap-3 px-10 py-5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 transition-all font-black shadow-2xl shadow-indigo-100 text-lg"
-          >
-            Get Started
-          </button>
+          {!searchTerm && (
+            <button 
+              onClick={() => setShowWizard(true)}
+              className="flex items-center gap-3 px-10 py-5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 transition-all font-black shadow-2xl shadow-indigo-100 text-lg"
+            >
+              Get Started
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {events.map((event) => {
+          {filteredEvents.map((event) => {
             const catInfo = CATEGORY_MAP[event.event_type] || { icon: Heart, color: 'bg-slate-100 text-slate-600' };
             const Icon = catInfo.icon;
             

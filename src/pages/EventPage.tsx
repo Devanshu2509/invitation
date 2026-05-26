@@ -4,33 +4,31 @@ import { ThemeProvider } from '../core/ThemeProvider';
 import { EventRenderer } from '../core/EventRenderer';
 import { useBuilderStore } from '../store/useBuilderStore';
 import { useAuthStore } from '../store/useAuthStore';
-import { Save, ChevronLeft, Loader2, CheckCircle, Edit3, Globe, ExternalLink } from 'lucide-react';
+import { Globe, Edit3 } from 'lucide-react';
 import api from '../services/api';
-import { BuilderPanel } from '../components/builder/BuilderPanel';
 import { Loading } from '../components/ui/Loading';
 import { THEME_DEFAULTS } from '../core/ThemeDefaults';
 
+/**
+ * EventPage — The public-facing live invitation.
+ * Route: /:slug
+ * Always runs in 'live' mode. Guests see this page.
+ * If the owner visits, a small "Edit" FAB appears to open the editor.
+ */
 export default function EventPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { config, mode, setMode, setConfig, activeEventId } = useBuilderStore();
+  const { setMode, setConfig } = useBuilderStore();
   const { user, isAuthenticated } = useAuthStore();
   
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-
-  useEffect(() => {
-    // Refresh GSAP ScrollTrigger whenever the layout might have shifted
-    const timer = setTimeout(() => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        ScrollTrigger.refresh();
-      });
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [mode]);
   const [isOwner, setIsOwner] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Always force live mode on this page
+  useEffect(() => {
+    setMode('live');
+  }, [setMode]);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -39,26 +37,20 @@ export default function EventPage() {
       try {
         const response = await api.get(`/api/events/public/${slug}`);
         const eventData = response.data;
-        
+
+        if (isAuthenticated && user?.id === eventData.user_id) {
+          setIsOwner(true);
+        }
+
         // Robust Configuration Healing
-        // If the event config is missing or empty, fallback to the theme's default config
         let healedConfig = eventData.config;
         if (!healedConfig || !healedConfig.blocks || healedConfig.blocks.length === 0) {
-          const { THEME_DEFAULTS } = await import('../core/ThemeDefaults');
-          // Map event_type to a default theme if id is missing
           const themeId = healedConfig?.theme?.id || (eventData.event_type === 'reception' ? 'modern-minimal' : 'royal-indian');
           healedConfig = {
             ...THEME_DEFAULTS[themeId],
             title: eventData.title || healedConfig?.title || 'Our Wedding',
             slug: eventData.slug || slug
           };
-        }
-
-        if (isAuthenticated && user?.id === eventData.user_id) {
-          setIsOwner(true);
-        } else {
-          setIsOwner(false);
-          setMode('live');
         }
 
         setConfig(healedConfig, eventData.id);
@@ -71,26 +63,7 @@ export default function EventPage() {
     };
 
     if (slug) fetchEvent();
-  }, [slug, user, isAuthenticated, setConfig, setMode]);
-
-  const handleSave = async () => {
-    if (!activeEventId) return;
-    setSaving(true);
-    try {
-      await api.put(`/api/events/${activeEventId}`, {
-        title: config.title,
-        slug: slug,
-        event_type: 'wedding',
-        config: config
-      });
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    } catch (err) {
-      console.error('Failed to save:', err);
-    } finally {
-      setSaving(false);
-    }
-  };
+  }, [slug, user, isAuthenticated, setConfig]);
 
   if (loading) {
     return <Loading message="Entering the experience..." />;
@@ -105,94 +78,33 @@ export default function EventPage() {
         <h1 className="text-3xl font-black text-slate-900 mb-4">Invitation Not Found</h1>
         <p className="text-slate-500 max-w-md mb-10 text-xl font-medium leading-relaxed">{error}</p>
         <button 
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate('/')}
           className="px-10 py-5 bg-slate-900 text-white rounded-[24px] font-black hover:bg-indigo-600 transition-all shadow-2xl"
         >
-          Back to Dashboard
+          Go Home
         </button>
       </div>
     );
   }
 
-  const isBuilder = mode === 'builder' && isOwner;
-
   return (
     <ThemeProvider>
-      <div className="flex h-screen overflow-hidden bg-slate-100">
-        
-        {/* Left Sidebar Editor - Fixed Width and Height */}
-        {isBuilder && <BuilderPanel />}
+      {/* Pure live invitation — no builder chrome */}
+      <EventRenderer />
 
-        {/* Main Preview Area - Takes remaining space and scrolls */}
-        <div className="flex-1 relative flex flex-col h-full overflow-hidden">
-          
-          {/* Top Sticky Header for Builder */}
-          {isOwner && (
-            <div className="shrink-0 z-40 w-full bg-white/80 backdrop-blur-xl border-b border-slate-200 p-4 px-8 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-6">
-                <button 
-                  onClick={() => navigate('/dashboard')}
-                  className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-400 hover:text-slate-900"
-                >
-                  <ChevronLeft className="w-6 h-6" />
-                </button>
-                <div className="flex flex-col">
-                   <h1 className="text-sm font-black text-slate-900 uppercase tracking-tight leading-none">{config.title}</h1>
-                   <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic opacity-60">/{slug}</span>
-                      <a href={`/${slug}`} target="_blank" rel="noreferrer" className="text-indigo-600 hover:text-indigo-800 transition-colors">
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                   </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 bg-slate-100 p-1 rounded-2xl">
-                 <button 
-                   onClick={() => setMode('builder')}
-                   className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-black transition-all ${mode === 'builder' ? 'bg-white text-indigo-600 shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
-                 >
-                   <Edit3 className="w-4 h-4" />
-                   Editor
-                 </button>
-                 <button 
-                   onClick={() => setMode('live')}
-                   className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-black transition-all ${mode === 'live' ? 'bg-white text-emerald-600 shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
-                 >
-                   <Globe className="w-4 h-4" />
-                   Live Preview
-                 </button>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="flex items-center gap-3 px-8 py-3 bg-slate-900 text-white rounded-[18px] font-black text-sm hover:bg-indigo-600 transition-all disabled:opacity-70 shadow-lg"
-                >
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Actual Website Preview - This part scrolls */}
-          <div className="flex-1 overflow-y-auto bg-[#FCF9F2] relative scroll-smooth">
-            {/* Success Toast */}
-            {showSuccess && (
-              <div className="fixed top-24 right-8 z-[100] px-6 py-4 bg-emerald-500 text-white rounded-2xl font-black text-sm flex items-center gap-3 shadow-2xl animate-in slide-in-from-right duration-500">
-                <CheckCircle className="w-6 h-6" />
-                Modifications published!
-              </div>
-            )}
-            
-            <div className="max-w-full overflow-x-hidden">
-               <EventRenderer />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Floating "Edit" button — only visible to the owner */}
+      {isOwner && (
+        <button
+          onClick={() => navigate(`/editor/${slug}`)}
+          className="fixed bottom-6 right-6 z-[100] flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-full font-bold text-sm shadow-2xl hover:bg-indigo-700 hover:scale-105 transition-all duration-300 group"
+          title="Open Editor"
+        >
+          <Edit3 className="w-4 h-4" />
+          <span className="max-w-0 overflow-hidden group-hover:max-w-[100px] transition-all duration-300 whitespace-nowrap">
+            Edit
+          </span>
+        </button>
+      )}
     </ThemeProvider>
   );
 }
