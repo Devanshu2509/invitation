@@ -47,8 +47,25 @@ const AestheticBirthday = {
   music: lazy(() => import('../theme1/components/MusicToggle')),
 };
 
+// Theme 5: Shahi Darbar
+const ShahiDarbar = {
+  envelope: lazy(() => import('../theme5/components/Envelope')),
+  hero: lazy(() => import('../theme5/components/Hero')),
+  intro: lazy(() => import('../theme5/components/Couple')),
+  countdown: lazy(() => import('../theme5/components/Countdown')),
+  story: lazy(() => import('../theme5/components/Story')),
+  events: lazy(() => import('../theme5/components/Events')),
+  rsvp: lazy(() => import('../theme5/components/RSVP')),
+  music: lazy(() => import('../theme1/components/MusicToggle')),
+};
+
 export const BlockRegistry: Record<string, Record<string, React.ComponentType<any>>> = {
   'royal-indian': RoyalIndian,
+  'royal-darbar': ShahiDarbar,
+  // Regional weddings: the same sections, each with its own skin (theme5/skins.ts)
+  'south-mangalam': ShahiDarbar,
+  'bengali-bibaho': ShahiDarbar,
+  'punjabi-phulkari': ShahiDarbar,
   'modern-minimal': ModernMinimal,
   'sophisticated-reception': SophisticatedReception,
   'aesthetic-birthday': AestheticBirthday,

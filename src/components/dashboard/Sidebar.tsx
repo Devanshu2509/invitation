@@ -1,14 +1,16 @@
-import React from 'react';
-import { LayoutDashboard, Library, Link as LinkIcon, Settings, LogOut, Sparkles } from 'lucide-react';
+import { LogOut, Plus } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { Mandala } from '../ui/Ornaments';
+import { NAV_ITEMS } from './navItems';
 
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  onNewEvent: () => void;
 }
 
-export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
+export default function Sidebar({ activeTab, setActiveTab, onNewEvent }: SidebarProps) {
   const { logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -17,52 +19,53 @@ export default function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
     navigate('/');
   };
 
-  const navItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'invitations', label: 'Invitations', icon: Library },
-    { id: 'demos', label: 'Themes', icon: Sparkles },
-    { id: 'links', label: 'Links', icon: LinkIcon },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ];
-
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col h-full font-sans border-r border-slate-800">
-      {/* Brand */}
-      <div className="h-16 flex items-center px-6 border-b border-slate-800">
-        <Sparkles className="w-6 h-6 text-indigo-400 mr-2" />
-        <span className="text-xl font-bold text-white tracking-tight">EventBuilder</span>
+    <aside className="hidden md:flex w-64 shrink-0 bg-royal-night text-ivory flex-col h-full relative isolate overflow-hidden">
+      <div className="absolute inset-0 jaali-overlay -z-10" />
+      <Mandala className="absolute -left-24 -bottom-24 w-72 h-72 text-gold-light/10 -z-10" petals={20} />
+
+      <Link to="/" className="h-20 flex items-center gap-2.5 px-6" aria-label="Aamantran home">
+        <Mandala petals={12} className="w-8 h-8 text-gold-light" />
+        <span className="font-display text-[1.5rem] font-semibold">Aamantran</span>
+      </Link>
+
+      <div className="px-4 mt-2">
+        <button onClick={onNewEvent} className="btn-gold w-full">
+          <Plus className="w-4 h-4" />
+          New invitation
+        </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 py-6 px-3 space-y-1">
-        {navItems.map((item) => {
+      <nav className="flex-1 py-8 px-3 space-y-1">
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                activeTab === item.id 
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20' 
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+              aria-current={isActive ? 'page' : undefined}
+              className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[0.74rem] tracking-[0.16em] uppercase transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-white/[0.08] text-gold-pale shadow-[inset_0_0_0_1px_rgba(217,183,106,0.25)]'
+                  : 'text-ivory/55 hover:text-ivory hover:bg-white/[0.04]'
               }`}
             >
-              <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-indigo-200' : 'text-slate-500'}`} />
+              <Icon className={`w-[18px] h-[18px] ${isActive ? 'text-gold-light' : 'text-ivory/40'}`} strokeWidth={1.6} />
               {item.label}
+              {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-gold-light shadow-[0_0_8px_2px_rgba(217,183,106,0.6)]" />}
             </button>
           );
         })}
       </nav>
 
-      {/* Footer (Logout) */}
-      <div className="p-4 border-t border-slate-800">
-        <button 
+      <div className="p-3 border-t border-gold-light/10">
+        <button
           onClick={handleLogout}
-          className="w-full flex items-center px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium"
+          className="w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-[0.74rem] tracking-[0.16em] uppercase text-ivory/55 hover:text-ivory hover:bg-white/[0.04] transition-colors cursor-pointer"
         >
-          <LogOut className="w-5 h-5 mr-3 text-slate-500" />
-          Log Out
+          <LogOut className="w-[18px] h-[18px] text-ivory/40" strokeWidth={1.6} />
+          Sign out
         </button>
       </div>
     </aside>

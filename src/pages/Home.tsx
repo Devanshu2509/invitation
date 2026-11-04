@@ -1,242 +1,295 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Sparkles, 
-  Palette, 
-  MonitorSmartphone, 
-  Zap, 
-  Heart, 
-  Send, 
-  Gift, 
-  Users, 
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Clock
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Eye } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
+import { Mandala, ArchFrame } from '../components/ui/Ornaments';
+import { ThemePreview } from '../components/ui/ThemePreview';
+import { Reveal } from '../components/ui/Reveal';
+import SiteNav from '../components/site/SiteNav';
+import SmoothScroll from '../components/site/SmoothScroll';
+import DetailTiles from '../components/site/DetailTiles';
+import { THEME_CATALOG, OCCASIONS } from '../core/themeCatalog';
+
+const CEREMONIES = [
+  'Haldi', 'हल्दी', 'Mehendi', 'मेहंदी', 'Sangeet', 'संगीत', 'Baraat', 'बारात',
+  'Pheras', 'फेरे', 'Reception', 'स्वागत', 'Griha Pravesh', 'गृह प्रवेश', 'Birthdays', 'जन्मदिन',
+];
+
+const STEPS = [
+  { numeral: '१', title: 'Choose a design', text: 'Royal, contemporary or festive. Each one arrives complete with its envelope, music and motion.' },
+  { numeral: '२', title: 'Make it yours', text: 'Names, family blessings, ceremonies, venues and photographs, edited live on your phone.' },
+  { numeral: '३', title: 'Invite everyone', text: 'Send one graceful link on WhatsApp, or print its QR code on your physical cards.' },
+];
+
+const rise = (delay: number) => ({ animationDelay: `${delay}ms` });
 
 export default function Home() {
-  const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
+  const startPath = isAuthenticated ? '/dashboard' : '/signup';
 
-  const getInitial = () => {
-    if (user?.email) return user.email[0].toUpperCase();
-    return 'U';
-  };
+  // The phone CTA bar shows between the hero and the closing invitation
+  const heroRef = useRef<HTMLElement>(null);
+  const closingRef = useRef<HTMLElement>(null);
+  const [pastHero, setPastHero] = useState(false);
+  const [atClosing, setAtClosing] = useState(false);
+
+  useEffect(() => {
+    const heroObserver = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), { threshold: 0.05 });
+    const closingObserver = new IntersectionObserver(([entry]) => setAtClosing(entry.isIntersecting));
+    if (heroRef.current) heroObserver.observe(heroRef.current);
+    if (closingRef.current) closingObserver.observe(closingRef.current);
+    return () => {
+      heroObserver.disconnect();
+      closingObserver.disconnect();
+    };
+  }, []);
+
+  const showStickyCta = pastHero && !atClosing;
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
-      {/* Premium Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-xl border-b border-slate-100">
-        <div className="flex items-center justify-between px-6 md:px-12 py-4 max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 group cursor-pointer" onClick={() => navigate('/')}>
-            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200 group-hover:rotate-12 transition-transform duration-300">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-black text-slate-900 tracking-tight">Aamantran</span>
-          </div>
+    <SmoothScroll>
+    <div className="site min-h-screen overflow-x-clip">
+      <SiteNav />
 
-          <div className="hidden md:flex items-center gap-10">
-            <a href="#features" className="text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors uppercase tracking-widest">Themes</a>
-            <a href="#how-it-works" className="text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors uppercase tracking-widest">How it works</a>
-            <a href="#pricing" className="text-sm font-bold text-slate-500 hover:text-indigo-600 transition-colors uppercase tracking-widest">Pricing</a>
-          </div>
+      {/* ───────── Hero ───────── */}
+      <section ref={heroRef} className="relative isolate bg-royal-night text-ivory overflow-hidden min-h-[100svh]">
+        <div className="absolute inset-0 jaali-overlay -z-10" />
+        <p
+          aria-hidden="true"
+          className="absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 font-deva text-[38vw] lg:text-[22vw] leading-none text-gold-light/[0.05] whitespace-nowrap select-none -z-10"
+        >
+          आमंत्रण
+        </p>
 
-          <div className="flex items-center gap-4">
-            {isAuthenticated ? (
-              <Link 
-                to="/dashboard" 
-                className="flex items-center gap-3 group px-1 py-1 pr-4 bg-slate-50 rounded-full border border-slate-100 hover:border-indigo-200 hover:bg-white transition-all shadow-sm"
-              >
-                <div className="w-9 h-9 bg-indigo-600 text-white rounded-full flex items-center justify-center font-black shadow-md shadow-indigo-100 group-hover:scale-105 transition-transform">
-                  {getInitial()}
-                </div>
-                <span className="text-xs font-black text-slate-600 uppercase tracking-widest hidden sm:inline">Go to Dashboard</span>
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" className="hidden sm:inline text-sm font-black text-slate-500 hover:text-indigo-600 transition-colors uppercase tracking-widest">
-                  Login
-                </Link>
-                <Link to="/signup" className="px-6 py-3 text-sm font-black text-white bg-indigo-600 rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 hover:-translate-y-0.5 uppercase tracking-widest">
-                  Create Yours
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-28 sm:pt-36 pb-16 lg:pb-24 grid lg:grid-cols-[1.3fr_1fr] gap-14 lg:gap-8 items-center">
+          <div>
+            <span className="pill-label text-gold-light/90 animate-rise">Digital invitations · Made in India</span>
 
-      {/* Hero Section */}
-      <header className="relative pt-48 pb-32 px-6 overflow-hidden">
-        {/* Decorative Background Elements */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 overflow-hidden">
-          <div className="absolute top-20 left-1/4 w-96 h-96 bg-indigo-50 rounded-full blur-[120px] opacity-60 animate-pulse"></div>
-          <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-rose-50 rounded-full blur-[120px] opacity-60 animate-pulse transition-all duration-1000 delay-500"></div>
-        </div>
+            <h1 className="display-xl mt-7 sm:mt-9">
+              <span className="block animate-rise" style={rise(100)}>Invite them</span>
+              <span className="flex items-center gap-[0.2em] animate-rise" style={rise(240)}>
+                <span className="font-body text-[0.2em] tracking-[0.3em] uppercase text-gold-light/80">like</span>
+                <span className="italic text-gold-gradient pb-[0.1em] pr-[0.08em]">royalty.</span>
+              </span>
+            </h1>
 
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <Sparkles className="w-3 h-3" />
-            Invite with Magic
-          </div>
-          
-          <h1 className="text-5xl md:text-8xl font-black tracking-tighter text-slate-900 mb-8 leading-[1.05] animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
-            Beautiful Invites <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-300% animate-gradient">
-              Built in Minutes.
-            </span>
-          </h1>
-          
-          <p className="text-xl md:text-2xl text-slate-500 mb-12 max-w-2xl mx-auto font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-12 duration-700 delay-200">
-            Ditch the boring PDFs. Create a premium, interactive experience for your wedding, birthday, or party that your guests will actually love.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-16 duration-700 delay-300">
-            <Link to={isAuthenticated ? "/dashboard" : "/signup"} className="w-full sm:w-auto px-10 py-5 text-lg font-black text-white bg-indigo-600 rounded-[28px] shadow-2xl shadow-indigo-200 hover:bg-indigo-700 hover:scale-105 transition-all uppercase tracking-widest flex items-center justify-center gap-3 group">
-              Start Building Now
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <button className="w-full sm:w-auto px-10 py-5 text-lg font-black text-slate-700 bg-white border-2 border-slate-100 rounded-[28px] hover:bg-slate-50 hover:border-slate-200 transition-all uppercase tracking-widest">
-              See Live Demo
-            </button>
-          </div>
-
-          {/* Feature Badge Grid */}
-          <div className="mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
-            <div className="flex items-center justify-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-indigo-600" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Secure RSVP</span>
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              <Palette className="w-5 h-5 text-indigo-600" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Custom Themes</span>
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-600" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Live in 5 Min</span>
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              <MonitorSmartphone className="w-5 h-5 text-indigo-600" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Mobile Ready</span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Visual Showcase */}
-      <section id="features" className="py-32 bg-slate-50/50 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center gap-16">
-            <div className="flex-1 space-y-8">
-              <div className="inline-block px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl text-[10px] font-black uppercase tracking-widest">
-                Real-Time Editor
-              </div>
-              <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-                Design like a pro, <br/>
-                <span className="text-indigo-600">no code required.</span>
-              </h2>
-              <p className="text-xl text-slate-500 leading-relaxed">
-                Our powerful drag-and-drop editor gives you full control. Change colors, swap photos, add background music, and watch your changes happen instantly.
-              </p>
-              
-              <ul className="space-y-4">
-                {[
-                  "Choose from Royal, Minimal, or Fun themes",
-                  "Personalize every word and every image",
-                  "Add background music to set the mood",
-                  "Integrated Google Maps for venues"
-                ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-slate-700 font-bold">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            
-            <div className="flex-1 relative">
-              <div className="bg-white rounded-[40px] shadow-2xl border border-slate-100 p-4 transform rotate-2 hover:rotate-0 transition-transform duration-700">
-                <img 
-                  src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80" 
-                  alt="Editor Preview" 
-                  className="rounded-[32px] w-full shadow-inner"
-                />
-                {/* Floating UI Elements */}
-                <div className="absolute -top-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-slate-50 animate-bounce transition-all duration-3000">
-                  <Palette className="w-6 h-6 text-indigo-600" />
-                </div>
-                <div className="absolute -bottom-6 -right-6 bg-indigo-600 p-4 rounded-2xl shadow-xl text-white animate-pulse">
-                  <Users className="w-6 h-6" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-20 tracking-tight">
-            An invite for every <br/> <span className="text-indigo-600">special moment.</span>
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-10">
-            {[
-              { icon: Heart, title: "Weddings", desc: "Traditional or modern, make your big day unforgettable.", color: "bg-rose-50 text-rose-600" },
-              { icon: Gift, title: "Birthdays", desc: "Fun, vibrant designs to get the party started.", color: "bg-indigo-50 text-indigo-600" },
-              { icon: Zap, title: "Parties", desc: "Sleek invitations for receptions, galas, and more.", color: "bg-amber-50 text-amber-600" }
-            ].map((cat, i) => (
-              <div key={i} className="group p-10 rounded-[48px] bg-slate-50 border border-transparent hover:border-indigo-100 hover:bg-white hover:shadow-2xl transition-all duration-500 text-center">
-                <div className={`w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-8 transition-transform group-hover:scale-110 group-hover:rotate-6 ${cat.color}`}>
-                  <cat.icon className="w-10 h-10" />
-                </div>
-                <h3 className="text-2xl font-black text-slate-900 mb-4">{cat.title}</h3>
-                <p className="text-slate-500 font-medium leading-relaxed">{cat.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Footer */}
-      <footer className="py-24 bg-slate-900 text-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-           <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600 rounded-full blur-[150px]"></div>
-           <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600 rounded-full blur-[150px]"></div>
-        </div>
-        
-        <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-4xl md:text-7xl font-black mb-8 tracking-tighter">
-            Ready to wow your guests?
-          </h2>
-          <p className="text-xl text-slate-400 mb-12 max-w-2xl mx-auto font-medium">
-            Join thousands of people who have created beautiful digital experiences with Aamantran.
-          </p>
-          
-          <Link to="/signup" className="inline-flex items-center gap-4 px-12 py-6 bg-indigo-600 text-white rounded-[32px] text-xl font-black hover:bg-indigo-700 hover:scale-105 transition-all shadow-2xl shadow-indigo-900/40 uppercase tracking-widest">
-            Create Your Invitation
-            <Send className="w-6 h-6" />
-          </Link>
-          
-          <div className="mt-20 pt-12 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-indigo-400" />
-              <span className="text-xl font-black text-white tracking-tight">Aamantran</span>
-            </div>
-            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
-              &copy; 2026 Aamantran. All Rights Reserved.
+            <p className="mt-7 text-[1.05rem] sm:text-lg leading-relaxed text-ivory/70 max-w-[34ch] font-light animate-rise" style={rise(480)}>
+              A sealed envelope, blessings from the family and every ceremony in its place. Your invitation, delivered to every guest in one beautiful link.
             </p>
-            <div className="flex gap-6">
-              {["Twitter", "Instagram", "Support"].map((link, i) => (
-                <a key={i} href="#" className="text-xs font-black text-slate-500 hover:text-white transition-colors uppercase tracking-widest">{link}</a>
+
+            <div className="mt-9 flex flex-col sm:flex-row gap-3 animate-rise" style={rise(600)}>
+              <Link to={startPath} className="btn-gold">
+                Create your invitation
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a href="#collection" className="btn-ghost-light">
+                <Eye className="w-4 h-4" />
+                See the designs
+              </a>
+            </div>
+
+            <p className="mt-8 flex items-center gap-3 text-[0.72rem] tracking-[0.18em] uppercase text-ivory/45 animate-rise" style={rise(720)}>
+              <span className="h-px w-8 bg-gold-light/40" />
+              Weddings · Receptions · Birthdays
+            </p>
+          </div>
+
+          {/* Live invitation in a phone frame */}
+          <div className="relative flex justify-center animate-rise" style={rise(400)}>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[130%] aspect-square rounded-full bg-[radial-gradient(circle,rgba(217,183,106,0.28),transparent_62%)] -z-10" />
+            <Mandala className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[125%] max-w-[560px] aspect-square text-gold-light/15 animate-slow-spin -z-10" petals={24} />
+
+            {/* Not interactive: an embedded page would swallow swipes meant to scroll this one */}
+            <Link
+              to="/demo/royal-indian"
+              aria-label="Open the Royal Indian invitation"
+              className="group relative block w-[min(78vw,300px)] sm:w-[320px] rounded-[2.8rem] p-[9px] bg-gradient-to-b from-[#3a0d16] to-[#1a0509] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.8),0_0_0_1px_rgba(217,183,106,0.35)]"
+            >
+              <div className="absolute inset-[4px] rounded-[2.55rem] border border-gold-light/30 pointer-events-none z-10" />
+              <ThemePreview
+                themeId="royal-indian"
+                title="Royal Indian invitation, live preview"
+                className="rounded-[2.2rem] aspect-[390/800]"
+              />
+              <span className="absolute left-1/2 -translate-x-1/2 bottom-7 z-10 inline-flex items-center gap-2 rounded-full bg-night/80 backdrop-blur-md border border-gold-light/40 px-4 py-2.5 text-[0.62rem] tracking-[0.2em] uppercase text-gold-pale whitespace-nowrap group-hover:bg-night transition-colors">
+                <Eye className="w-3.5 h-3.5" />
+                Open the invitation
+              </span>
+            </Link>
+
+            <div className="hidden sm:flex absolute -left-4 lg:-left-10 top-[18%] items-center gap-2 rounded-full bg-ivory text-maroon-deep px-4 py-2.5 shadow-xl animate-float">
+              <span className="w-2 h-2 rounded-full bg-kumkum" />
+              <span className="text-[0.66rem] tracking-[0.18em] uppercase">Tap the seal</span>
+            </div>
+            <div className="hidden sm:flex absolute -right-2 lg:-right-6 bottom-[20%] items-center gap-2 rounded-full bg-gold-pale text-maroon-deep px-4 py-2.5 shadow-xl animate-float" style={{ animationDelay: '1.5s' }}>
+              <span className="font-deva text-sm">श्री गणेशाय नमः</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Ceremony marquee ───────── */}
+      <div className="bg-maroon-deep border-y border-gold-light/20 py-5 overflow-hidden" aria-hidden="true">
+        <div className="flex w-max animate-marquee">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0 items-center">
+              {CEREMONIES.map((name, i) => (
+                <span key={`${copy}-${i}`} className="flex items-center">
+                  <span className={`px-6 text-gold-pale whitespace-nowrap ${i % 2 ? 'font-deva text-2xl' : 'font-display italic text-3xl'}`}>{name}</span>
+                  <span className="text-gold-light/50 text-sm">✦</span>
+                </span>
               ))}
             </div>
-          </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ───────── Collection ───────── */}
+      <section id="collection" className="py-20 sm:py-28 scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div>
+              <span className="pill-label text-maroon">The collection</span>
+              <h2 className="display-lg text-maroon-deep mt-6 max-w-[14ch]">
+                Designs fit for a <em className="text-maroon">maharaja</em>
+              </h2>
+            </div>
+            <p className="text-ink-soft font-light max-w-[34ch] leading-relaxed">
+              Every design is a complete, living invitation. Open one to see exactly what your guests will receive.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Swipe on phones, a grid on large screens */}
+        <div className="snap-row lg:grid lg:grid-cols-4 lg:gap-8 mt-12 px-5 sm:px-8 lg:mx-auto lg:max-w-6xl pb-4 scroll-px-5">
+          {THEME_CATALOG.map((theme, i) => (
+            <Reveal key={theme.id} delay={i * 90} as="article" className="w-[74vw] sm:w-[46vw] lg:w-auto">
+              <Link to={`/demo/${theme.id}`} className="group block">
+                <div className="px-2.5 pt-2.5">
+                  <ArchFrame className="aspect-[3/4] transition-transform duration-700 group-hover:-translate-y-1.5">
+                    <ThemePreview themeId={theme.id} title={`${theme.name} invitation preview`} className="w-full h-full" />
+                  </ArchFrame>
+                </div>
+                <div className="mt-6 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="eyebrow !text-[0.6rem]">{theme.mood} · {theme.category}</p>
+                    <h3 className="font-display text-[1.7rem] leading-tight text-maroon-deep mt-1.5">{theme.name}</h3>
+                  </div>
+                  <span className="mt-1 w-10 h-10 shrink-0 rounded-full border border-gold/40 flex items-center justify-center text-maroon group-hover:bg-maroon group-hover:text-ivory group-hover:border-maroon transition-colors">
+                    <ArrowUpRight className="w-4 h-4" />
+                  </span>
+                </div>
+                <p className="text-sm text-ink-soft font-light leading-relaxed mt-2">{theme.description}</p>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+        <p className="lg:hidden text-center text-[0.66rem] tracking-[0.22em] uppercase text-ink-soft/70 mt-4">Swipe to see more →</p>
+      </section>
+
+      {/* ───────── How it works ───────── */}
+      <section id="how" className="bg-royal-night text-ivory relative overflow-hidden scroll-mt-20">
+        <div className="absolute inset-0 jaali-overlay" />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-28">
+          <Reveal>
+            <span className="pill-label text-gold-light/90">How it works</span>
+            <h2 className="display-lg mt-6 max-w-[16ch]">
+              From your family to theirs, <span className="italic text-gold-gradient">in minutes.</span>
+            </h2>
+          </Reveal>
+
+          <ol className="mt-14 grid md:grid-cols-3 gap-4 sm:gap-5">
+            {STEPS.map((step, i) => (
+              <Reveal key={step.title} delay={i * 120} as="li" className="relative rounded-[22px] border border-gold-light/20 bg-white/[0.03] p-7 sm:p-8 overflow-hidden">
+                <span className="absolute -right-3 -top-8 font-deva text-[9rem] leading-none text-gold-light/10 select-none" aria-hidden="true">{step.numeral}</span>
+                <span className="font-deva text-4xl text-gold-light">{step.numeral}</span>
+                <h3 className="font-display text-3xl mt-6">{step.title}</h3>
+                <p className="text-ivory/65 font-light leading-relaxed mt-3">{step.text}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ───────── Details ───────── */}
+      <section id="details" className="py-20 sm:py-28 scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Reveal className="text-center max-w-2xl mx-auto mb-12">
+            <span className="pill-label text-maroon">In every invitation</span>
+            <h2 className="display-lg text-maroon-deep mt-6">The details your guests will remember</h2>
+          </Reveal>
+          <DetailTiles />
+        </div>
+      </section>
+
+      {/* ───────── Occasions ───────── */}
+      <section className="pb-20 sm:pb-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Reveal>
+            <span className="pill-label text-maroon">Occasions</span>
+          </Reveal>
+          <ul className="mt-8 border-t border-sandal">
+            {OCCASIONS.map((occasion, i) => (
+              <Reveal key={occasion.id} as="li" delay={i * 80} className="border-b border-sandal">
+                <Link to={startPath} className="group flex items-center gap-4 sm:gap-8 py-7 sm:py-9">
+                  <span className="font-deva text-[clamp(2.2rem,8vw,4.5rem)] leading-none text-maroon group-hover:text-kumkum transition-colors">
+                    {occasion.deva}
+                  </span>
+                  <span className="flex-1 min-w-0 hidden sm:block">
+                    <span className="block h-px bg-sandal group-hover:bg-gold transition-colors" />
+                  </span>
+                  <span className="ml-auto text-right">
+                    <span className="block font-display text-2xl sm:text-3xl text-ink">{occasion.label}</span>
+                    <span className="block text-xs sm:text-sm text-ink-soft font-light mt-1">{occasion.description}</span>
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ───────── Closing invitation ───────── */}
+      <section ref={closingRef} className="relative isolate bg-royal-night text-ivory overflow-hidden">
+        <Mandala className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150vw] max-w-[900px] aspect-square text-gold-light/10 animate-slow-spin -z-10" petals={28} />
+        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-24 sm:py-36 text-center">
+          <Reveal>
+            <p className="font-deva text-2xl sm:text-3xl text-gold-light">अतिथि देवो भव</p>
+            <p className="eyebrow !text-gold-light/60 mt-3">The guest is god</p>
+            <h2 className="display-lg mt-8">
+              Welcome every guest <span className="italic text-gold-gradient">like family.</span>
+            </h2>
+            <Link to={startPath} className="btn-gold mt-12 !px-8">
+              Begin your invitation
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <footer className="bg-night text-ivory/60 border-t border-gold-light/15 pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+          <Link to="/" className="flex items-center gap-2.5">
+            <Mandala petals={12} className="w-8 h-8 text-gold-light" />
+            <span className="font-display text-2xl text-ivory">Aamantran</span>
+            <span className="font-deva text-gold-light/70">आमंत्रण</span>
+          </Link>
+          <p className="text-[0.68rem] tracking-[0.2em] uppercase">© 2026 Aamantran · Made in India</p>
         </div>
       </footer>
+
+      {/* ───────── Sticky call to action on phones ───────── */}
+      <div
+        className={`md:hidden fixed inset-x-0 bottom-0 z-40 px-4 pt-3 pb-[max(0.9rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-ivory via-ivory/95 to-ivory/0 transition-all duration-500 ${
+          showStickyCta ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <Link to={startPath} className="btn-royal w-full shadow-2xl">
+          Create your invitation
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
     </div>
+    </SmoothScroll>
   );
 }

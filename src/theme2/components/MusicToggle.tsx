@@ -1,4 +1,4 @@
-export default function MusicToggle({ isMuted, onToggle }) {
+export default function MusicToggle({ isMuted, onToggle }: { isMuted: boolean; onToggle: (e?: React.MouseEvent) => void }) {
   return (
     <button
       onClick={onToggle}

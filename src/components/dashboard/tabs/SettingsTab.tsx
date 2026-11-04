@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { User, Mail, Shield, Bell, LogOut, CreditCard, ChevronRight, Save, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { LogOut, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { ConfirmationModal } from '../../ui/ConfirmationModal';
+import { Portal } from '../../ui/Portal';
 import api from '../../../services/api';
 
 const Toast = ({ message, type, onClose }: { message: string, type: 'success' | 'error', onClose: () => void }) => {
@@ -11,17 +12,18 @@ const Toast = ({ message, type, onClose }: { message: string, type: 'success' | 
   }, [onClose]);
 
   return (
-    <div className={`fixed bottom-10 right-10 z-[110] flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl animate-in slide-in-from-right-10 duration-500 ${
-      type === 'success' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-    }`}>
-      {type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
-      <span className="font-bold text-sm tracking-wide">{message}</span>
-    </div>
+    <Portal>
+      <div role="status" className={`fixed bottom-28 inset-x-4 md:bottom-8 md:left-auto md:right-8 z-[110] rounded-2xl px-6 py-4 shadow-2xl text-sm font-body border ${
+        type === 'success' ? 'bg-maroon-deep text-ivory border-gold-light/40' : 'bg-[#FBEDEA] text-kumkum border-kumkum/30'
+      }`}>
+        {message}
+      </div>
+    </Portal>
   );
 };
 
 export default function SettingsTab() {
-  const { user, logout, login, token } = useAuthStore();
+  const { user, logout, login, token, refreshToken } = useAuthStore();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [fullName, setFullName] = useState(user?.full_name || '');
@@ -36,26 +38,26 @@ export default function SettingsTab() {
 
   const handleSaveProfile = async () => {
     if (!fullName.trim()) {
-      setToast({ message: 'Full name is required', type: 'error' });
+      setToast({ message: 'Please enter your full name', type: 'error' });
       return;
     }
 
     setIsSaving(true);
     try {
       const response = await api.put('/api/auth/me', { full_name: fullName });
-      
-      // Update local storage and store
+
+      // Update local storage and store, keeping the refresh token
       if (user && token) {
         const updatedUser = { ...user, full_name: response.data.full_name };
-        login(updatedUser, token);
+        login(updatedUser, token, refreshToken || undefined);
       }
-      
-      setToast({ message: 'Profile updated successfully!', type: 'success' });
+
+      setToast({ message: 'Your profile has been updated', type: 'success' });
     } catch (err: any) {
       console.error('Failed to update profile:', err);
-      setToast({ 
-        message: err.response?.data?.detail || 'Failed to update profile', 
-        type: 'error' 
+      setToast({
+        message: err.response?.data?.detail || 'Failed to update profile',
+        type: 'error'
       });
     } finally {
       setIsSaving(false);
@@ -63,119 +65,69 @@ export default function SettingsTab() {
   };
 
   return (
-    <div className="animate-in fade-in duration-300 max-w-4xl">
-      <div className="mb-12">
-        <h2 className="text-3xl font-black text-slate-900">Account Settings</h2>
-        <p className="text-slate-500 mt-1 font-medium text-lg">Manage your profile and platform preferences.</p>
+    <div className="animate-rise max-w-3xl">
+      <div>
+        <p className="eyebrow">Your account</p>
+        <h2 className="display-md text-maroon-deep mt-2">Settings</h2>
       </div>
 
-      <div className="space-y-8">
-        {/* Profile Section */}
-        <div className="bg-white rounded-[40px] border border-slate-50 p-10 shadow-sm">
-          <div className="flex items-center gap-4 mb-10">
-            <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-[24px] flex items-center justify-center">
-              <User className="w-8 h-8" />
-            </div>
-            <div>
-              <h3 className="text-2xl font-black text-slate-900">Personal Information</h3>
-              <p className="text-slate-400 font-medium text-sm tracking-wide uppercase">Your identity on the platform</p>
-            </div>
-          </div>
+      <section className="panel mt-10 p-6 sm:p-10">
+        <h3 className="font-display text-2xl text-maroon-deep">Profile</h3>
+        <p className="text-sm text-ink-soft font-light mt-1">Your name appears in your studio.</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Email Address</label>
-              <div className="flex items-center gap-3 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl">
-                <Mail className="w-5 h-5 text-slate-300" />
-                <span className="text-slate-900 font-bold text-sm">{user?.email}</span>
-              </div>
-            </div>
-            
-            <div className="space-y-3">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Full Name</label>
-              <input 
-                type="text" 
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter your full name"
-                className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-slate-900 font-bold text-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"
-              />
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+          <div>
+            <label htmlFor="settings-name" className="field-label">Full name</label>
+            <input
+              id="settings-name"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Your full name"
+              className="field"
+            />
           </div>
-
-          <div className="mt-10 flex justify-end">
-            <button 
-              onClick={handleSaveProfile}
-              disabled={isSaving}
-              className="flex items-center gap-3 px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100"
-            >
-              {isSaving ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (
-                <Save className="w-5 h-5" />
-              )}
-              Save Changes
-            </button>
+          <div>
+            <span className="field-label">Email address</span>
+            <p className="field !bg-parchment/60 text-ink-soft truncate">{user?.email}</p>
           </div>
         </div>
 
-        {/* Plan Section */}
-        <div className="bg-white rounded-[40px] border border-slate-50 p-10 shadow-sm flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-[24px] flex items-center justify-center">
-              <CreditCard className="w-8 h-8" />
-            </div>
-            <div>
-              <div className="flex items-center gap-3">
-                <h3 className="text-2xl font-black text-slate-900">Current Plan</h3>
-                <span className="px-3 py-1 bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full">Pro Member</span>
-              </div>
-              <p className="text-slate-400 font-medium mt-1">Unlock all premium themes and infinite exports.</p>
-            </div>
-          </div>
-          <button className="flex items-center gap-2 text-indigo-600 font-black hover:gap-4 transition-all">
-            Manage Subscription
-            <ChevronRight className="w-5 h-5" />
+        <div className="mt-8 flex justify-end">
+          <button onClick={handleSaveProfile} disabled={isSaving} className="btn-royal">
+            {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Save changes
           </button>
         </div>
+      </section>
 
-        {/* Danger Zone */}
-        <div className="bg-rose-50/50 rounded-[40px] border border-rose-100 p-10 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-[24px] flex items-center justify-center">
-              <Shield className="w-8 h-8" />
-            </div>
-            <div>
-              <h3 className="text-2xl font-black text-slate-900">Security & Privacy</h3>
-              <p className="text-slate-400 font-medium mt-1">Manage your access and session security.</p>
-            </div>
-          </div>
-        <button 
-            onClick={() => setShowLogoutConfirm(true)}
-            className="flex items-center gap-3 px-8 py-4 bg-white border border-rose-100 text-rose-600 rounded-2xl font-black hover:bg-rose-600 hover:text-white transition-all shadow-sm"
-          >
-            <LogOut className="w-5 h-5" />
-            Sign Out
-          </button>
+      <section className="panel mt-6 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h3 className="font-display text-2xl text-maroon-deep">Sign out</h3>
+          <p className="text-sm text-ink-soft font-light mt-1">Your invitations stay live for your guests after you sign out.</p>
         </div>
-      </div>
+        <button onClick={() => setShowLogoutConfirm(true)} className="btn-outline shrink-0">
+          <LogOut className="w-4 h-4" />
+          Sign out
+        </button>
+      </section>
 
       <ConfirmationModal
         isOpen={showLogoutConfirm}
         onClose={() => setShowLogoutConfirm(false)}
         onConfirm={logout}
-        title="Ready to leave?"
-        message="You will be securely signed out of your dashboard. Your invitations will remain live and accessible to your guests."
-        confirmText="Sign Out"
-        cancelText="Stay Here"
-        variant="danger"
+        title="Sign out?"
+        message="You will be signed out of your studio. Your invitations remain live and open for your guests."
+        confirmText="Sign out"
+        cancelText="Stay"
+        type="info"
       />
 
       {toast && (
-        <Toast 
-          message={toast.message} 
-          type={toast.type} 
-          onClose={() => setToast(null)} 
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
         />
       )}
     </div>

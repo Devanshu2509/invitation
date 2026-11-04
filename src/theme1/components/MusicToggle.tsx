@@ -1,74 +1,70 @@
 interface MusicToggleProps {
   isMuted: boolean;
+  /** True only once the song is actually audible. Falls back to `!isMuted` for older callers. */
+  isPlaying?: boolean;
   onToggle: () => void;
 }
 
-export default function MusicToggle({ isMuted, onToggle }: MusicToggleProps) {
+// Equaliser bar heights (as a share of the icon box) and their animation offsets
+const BARS = [
+  { height: 0.55, delay: 0 },
+  { height: 1, delay: 180 },
+  { height: 0.75, delay: 360 },
+  { height: 0.9, delay: 90 },
+];
+
+export default function MusicToggle({ isMuted, isPlaying, onToggle }: MusicToggleProps) {
+  const playing = isPlaying ?? !isMuted;
+
   return (
     <button
       onClick={onToggle}
-      // Added group to handle hover states, and z-[100] ensures it's always clickable
-      className="fixed bottom-8 right-8 z-[300] w-14 h-14 bg-gradient-to-br from-[#7B1113] to-[#4A0A0B] border-[3px] border-[#D4AF37] rounded-full flex items-center justify-center text-[#D4AF37] shadow-[0_8px_16px_rgba(0,0,0,0.4)] hover:scale-105 hover:shadow-[0_10px_20px_rgba(212,175,55,0.3)] transition-all duration-300 group overflow-hidden"
-      aria-label={isMuted ? "Play music" : "Pause music"}
+      className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[300] w-14 h-14 rounded-full bg-gradient-to-br from-[#8E1A1D] via-[#7B1113] to-[#4A0A0B] text-[#E9C877] shadow-[0_10px_24px_rgba(74,10,11,0.45)] hover:scale-105 active:scale-95 transition-transform duration-300 group"
+      aria-label={playing ? 'Pause music' : 'Play music'}
+      aria-pressed={playing}
     >
-      {/* Decorative inner gold ring */}
-      <div className="absolute inset-1 border border-[#D4AF37]/40 rounded-full pointer-events-none group-hover:border-[#D4AF37]/80 transition-colors duration-300"></div>
-      
-      {/* Background ripple effect on hover */}
-      <div className="absolute inset-0 bg-[#D4AF37]/20 scale-0 group-hover:scale-100 rounded-full transition-transform duration-500 origin-center"></div>
+      {/* Double gold ring, like the border of a wedding card */}
+      <span className="absolute inset-0 rounded-full border-2 border-[#D4AF37]" aria-hidden="true" />
+      <span className="absolute inset-[5px] rounded-full border border-[#D4AF37]/45" aria-hidden="true" />
 
-      {isMuted ? (
-        // MUTED STATE (Static, slashed icon)
-        <svg 
-          xmlns="http://www.w3.org/2000/svg" 
-          width="22" 
-          height="22" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="2" 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          className="relative z-10 opacity-80"
-        >
-          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-      ) : (
-        // PLAYING STATE (Spinning record/disk with animated music notes)
-        <div className="relative z-10 flex items-center justify-center w-full h-full">
-          
-          {/* Central Spinning Music Icon */}
-          <div className="animate-[spin_4s_linear_infinite] flex items-center justify-center">
-            {/* Using a classic music note icon that looks great while spinning */}
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              width="20" 
-              height="20" 
-              viewBox="0 0 24 24" 
-              fill="currentColor" 
-              stroke="none"
-              className="drop-shadow-md"
-            >
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-          </div>
+      {/* A slowly turning ring of dots while the song plays */}
+      <svg
+        viewBox="0 0 56 56"
+        className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${playing ? 'opacity-100 animate-[spin_12s_linear_infinite]' : 'opacity-0'}`}
+        aria-hidden="true"
+      >
+        {Array.from({ length: 12 }, (_, i) => {
+          const angle = (i * Math.PI * 2) / 12;
+          return <circle key={i} cx={28 + Math.cos(angle) * 21.5} cy={28 + Math.sin(angle) * 21.5} r="0.9" fill="#E9C877" opacity="0.7" />;
+        })}
+      </svg>
 
-          {/* Floating Music Notes Animation */}
-          {/* These notes will float up and fade out continuously while music plays */}
-          <span className="absolute top-1 right-2 text-[#D4AF37] animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite] opacity-75 text-[10px]">
-            ♪
+      <span className="relative flex items-center justify-center w-full h-full">
+        {playing ? (
+          // Playing: a dancing equaliser
+          <span className="flex items-end gap-[3px] h-[18px]" aria-hidden="true">
+            {BARS.map((bar, i) => (
+              <span
+                key={i}
+                className="w-[3px] rounded-full bg-gradient-to-t from-[#C9973D] to-[#F3DFA8] origin-bottom motion-safe:animate-[eq_1s_ease-in-out_infinite]"
+                style={{ height: `${bar.height * 100}%`, animationDelay: `${bar.delay}ms` }}
+              />
+            ))}
           </span>
-          <span className="absolute top-2 left-2 text-[#D4AF37] animate-[ping_2.5s_cubic-bezier(0,0,0.2,1)_infinite_0.5s] opacity-60 text-[8px]">
-            ♫
-          </span>
-          
-          {/* Subtle glowing pulse ring behind the spinning icon */}
-          <div className="absolute inset-0 rounded-full bg-[#D4AF37] opacity-20 animate-pulse mix-blend-screen pointer-events-none"></div>
-        </div>
+        ) : (
+          // Paused: a music note with a soft slash
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+            <path d="M3 3l18 18" className="opacity-80" />
+          </svg>
+        )}
+      </span>
+
+      {/* Gentle invitation to tap, only before the music has started (not after a deliberate mute) */}
+      {!playing && !isMuted && (
+        <span className="absolute inset-0 rounded-full border-2 border-[#D4AF37]/60 motion-safe:animate-ping pointer-events-none" aria-hidden="true" />
       )}
     </button>
   );

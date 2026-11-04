@@ -1,7 +1,6 @@
 import { create } from 'zustand';
-import type { DynamicEventConfig } from '../types/schema';
-import defaultSong from '../assets/songs/aj sajeya.mp3';
-import { THEME_DEFAULTS } from '../core/ThemeDefaults';
+import type { DynamicEventConfig, Principal } from '../types/schema';
+import { THEME_DEFAULTS, DEFAULT_SONG_URL } from '../core/ThemeDefaults';
 
 const initialConfig: DynamicEventConfig = {
   slug: 'new-event',
@@ -9,7 +8,7 @@ const initialConfig: DynamicEventConfig = {
   global: {
     date: new Date().toISOString(),
     location: '',
-    audioUrl: defaultSong,
+    audioUrl: DEFAULT_SONG_URL,
     isMusicEnabled: true
   },
   theme: {
@@ -51,11 +50,12 @@ interface BuilderStore {
   setMode: (mode: 'builder' | 'live') => void;
   setSelectedBlockId: (id: string | null) => void;
   
+  updatePrincipal: (id: string, updates: Partial<Principal>) => void;
   updateBlockProps: (blockId: string, newProps: any) => void;
   resetBlockProps: (blockId: string) => void;
   updateGlobalConfig: (newGlobal: any) => void;
   updateThemeConfig: (newTheme: Partial<DynamicEventConfig['theme']>) => void;
-  updateThemeColors: (colors: Partial<DynamicEventConfig['theme']['colors']>) => void;
+  updateThemeColors: (colors: Record<string, string>) => void;
   resetThemeColors: () => void;
   reorderBlocks: (startIndex: number, endIndex: number) => void;
 }

@@ -1,14 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { Link as LinkIcon, Copy, ExternalLink, QrCode, CheckCircle2, Globe, Share2, X, Download } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Copy, QrCode, Check, Share2, X, Download, Users } from 'lucide-react';
 import api from '../../../services/api';
 import { Loading } from '../../ui/Loading';
-import { QRCodeSVG } from 'qrcode.react';
+import { Mandala } from '../../ui/Ornaments';
+import { Portal } from '../../ui/Portal';
+import { QrInvitationCard, type QrInvitationCardHandle } from '../../ui/QrInvitationCard';
+import PersonalLinksSheet from '../PersonalLinksSheet';
+import { refreshLinkPreview } from '../../../core/linkPreview';
+import { invitationShareLink } from '../../../core/guestLinks';
 
 interface Event {
   id: string;
   title: string;
   slug: string;
   event_type: string;
+  config?: any;
 }
 
 export default function LinksTab() {
@@ -16,12 +22,23 @@ export default function LinksTab() {
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [qrEvent, setQrEvent] = useState<Event | null>(null);
+  const [linksEvent, setLinksEvent] = useState<Event | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   const fetchEvents = async () => {
     setLoading(true);
     try {
       const response = await api.get('/api/events/');
       setEvents(response.data);
+      // Older invitations may not have a link-preview image yet; make them one by one in the background
+      for (const event of response.data as Event[]) {
+        try {
+          const config = await refreshLinkPreview(event);
+          if (config) setEvents((list) => list.map((e) => (e.id === event.id ? { ...e, config } : e)));
+        } catch (err) {
+          console.warn('Link preview not updated:', err);
+        }
+      }
     } catch (err) {
       console.error('Failed to fetch events:', err);
     } finally {
@@ -33,47 +50,58 @@ export default function LinksTab() {
     fetchEvents();
   }, []);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   const handleCopy = (slug: string, id: string) => {
-    const url = `${window.location.origin}/${slug}`;
+    const url = invitationShareLink(slug);
     navigator.clipboard.writeText(url);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const downloadQR = (slug: string) => {
-    const svg = document.getElementById('qr-code-svg');
-    if (!svg) return;
-    
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-    
-    img.onload = () => {
-      canvas.width = img.width + 40;
-      canvas.height = img.height + 40;
-      if (ctx) {
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 20, 20);
-        const pngFile = canvas.toDataURL('image/png');
-        const downloadLink = document.createElement('a');
-        downloadLink.download = `QR-${slug}.png`;
-        downloadLink.href = pngFile;
-        downloadLink.click();
-      }
-    };
-    img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+  const cardRef = useRef<QrInvitationCardHandle>(null);
+  const cardFileName = (event: Event) => `${event.slug}-invitation-qr.png`;
+
+  const downloadCard = async (event: Event) => {
+    const blob = await cardRef.current?.toBlob();
+    if (!blob) return;
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = cardFileName(event);
+    link.href = href;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
   };
 
-  const handleShare = async (event?: Event) => {
-    const targetEvent = event || events[0];
-    if (!targetEvent) return;
+  // Phones can hand the image straight to WhatsApp and other apps
+  const canShareFiles = typeof navigator !== 'undefined' && !!navigator.canShare
+    && navigator.canShare({ files: [new File([''], 'card.png', { type: 'image/png' })] });
 
-    const url = `${window.location.origin}/${targetEvent.slug}`;
+  const shareCard = async (event: Event) => {
+    const blob = await cardRef.current?.toBlob();
+    if (!blob) return;
+    const file = new File([blob], cardFileName(event), { type: 'image/png' });
+    try {
+      await navigator.share({
+        files: [file],
+        title: event.title,
+        text: `You are cordially invited: ${event.title}\n${invitationShareLink(event.slug)}`,
+      });
+    } catch (err) {
+      // Dismissing the share sheet also lands here
+      console.error('Error sharing card:', err);
+    }
+  };
+
+  const handleShare = async (event: Event) => {
+    const url = invitationShareLink(event.slug);
     const shareData = {
-      title: targetEvent.title,
-      text: `Check out our digital invitation for ${targetEvent.title}!`,
+      title: event.title,
+      text: `You are cordially invited: ${event.title}`,
       url: url,
     };
 
@@ -85,146 +113,160 @@ export default function LinksTab() {
       }
     } else {
       // Fallback: Copy to clipboard and notify
-      handleCopy(targetEvent.slug, targetEvent.id);
-      setToast({ message: 'Link copied! Share it on your favorite social apps.', type: 'success' });
+      handleCopy(event.slug, event.id);
+      setToast('Link copied. Paste it into WhatsApp or any message.');
     }
   };
 
-  const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
-
   if (loading) {
-    return <Loading message="Preparing your shareable links..." fullScreen={false} />;
+    return <Loading message="Preparing your links" fullScreen={false} />;
   }
 
   return (
-    <div className="animate-in fade-in duration-300">
-      <div className="mb-10">
-        <h2 className="text-3xl font-black text-slate-900">Your Public Links</h2>
-        <p className="text-slate-500 mt-1 font-medium text-lg">Share your invitations with the world.</p>
+    <div className="animate-rise">
+      <div>
+        <p className="eyebrow">Send to your guests</p>
+        <h2 className="display-md text-maroon-deep mt-2">Share</h2>
+        <p className="text-ink-soft font-light mt-2">Copy a link, share it directly, or print a QR code on your physical cards.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        {events.length === 0 ? (
-          <div className="bg-white rounded-[40px] border border-slate-50 p-12 text-center flex flex-col items-center">
-            <Globe className="w-12 h-12 text-slate-200 mb-4" />
-            <p className="text-slate-400 font-medium">No active links found. Create an invitation to get started.</p>
-          </div>
-        ) : (
-          events.map((event) => (
-            <div key={event.id} className="bg-white rounded-[32px] border border-slate-50 p-6 flex flex-col md:flex-row items-center gap-6 hover:shadow-xl transition-all duration-300">
-              <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-indigo-600 shrink-0">
-                <LinkIcon className="w-8 h-8" />
-              </div>
-              
-              <div className="flex-1 text-center md:text-left min-w-0">
-                <h3 className="text-xl font-black text-slate-900 truncate">{event.title}</h3>
-                <p className="text-indigo-600 font-mono font-bold text-sm tracking-tight truncate mt-1">
-                  {window.location.origin}/{event.slug}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <button 
-                  onClick={() => handleCopy(event.slug, event.id)}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm transition-all cursor-pointer ${
-                    copiedId === event.id 
-                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' 
-                    : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  {copiedId === event.id ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copiedId === event.id ? 'Copied!' : 'Copy Link'}
-                </button>
-                
-                <button 
-                  onClick={() => handleShare(event)}
-                  className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl hover:bg-indigo-100 transition-all cursor-pointer"
-                  title="Share"
-                >
-                  <Share2 className="w-5 h-5" />
-                </button>
-
-                <button 
-                  onClick={() => setQrEvent(event)}
-                  className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:text-slate-900 transition-all group cursor-pointer" 
-                  title="Generate QR Code"
-                >
-                  <QrCode className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {/* QR Code Modal */}
-      {qrEvent && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setQrEvent(null)}></div>
-          <div className="relative bg-white rounded-[40px] p-10 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300">
-            <button 
-              onClick={() => setQrEvent(null)}
-              className="absolute top-6 right-6 p-2 text-slate-400 hover:text-slate-900 transition-all"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <div className="text-center mb-8">
-              <h3 className="text-2xl font-black text-slate-900 mb-2">QR Invitation</h3>
-              <p className="text-slate-500 font-medium">{qrEvent.title}</p>
-            </div>
-
-            <div className="bg-slate-50 p-8 rounded-[32px] flex flex-col items-center justify-center mb-8 border border-slate-100 shadow-inner">
-               <div className="p-4 bg-white rounded-2xl shadow-xl">
-                 <QRCodeSVG 
-                    id="qr-code-svg"
-                    value={`${window.location.origin}/${qrEvent.slug}`} 
-                    size={200}
-                    level="H"
-                    includeMargin={false}
-                 />
-               </div>
-               <p className="mt-6 text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em]">{window.location.origin}/{qrEvent.slug}</p>
-            </div>
-
-            <button 
-              onClick={() => downloadQR(qrEvent.slug)}
-              className="w-full flex items-center justify-center gap-3 py-4 bg-indigo-600 text-white rounded-2xl font-black hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100"
-            >
-              <Download className="w-5 h-5" />
-              Download QR Code
-            </button>
-            <p className="text-center text-slate-400 text-xs mt-6 font-medium">Download and print this on your physical cards!</p>
-          </div>
+      {events.length === 0 ? (
+        <div className="panel frame-gold mt-10 px-8 py-16 text-center">
+          <Mandala className="w-20 h-20 mx-auto text-gold/60" />
+          <p className="font-display text-2xl text-maroon mt-6">Nothing to share yet</p>
+          <p className="text-ink-soft font-light mt-2">Create an invitation and its link will appear here.</p>
         </div>
+      ) : (
+        <ul className="panel divide-y divide-sandal mt-10">
+          {events.map((event) => {
+            const url = `${window.location.host}/${event.slug}`;
+            const copied = copiedId === event.id;
+            return (
+              <li key={event.id} className="flex flex-col md:flex-row md:items-center gap-4 px-5 py-5">
+                <div className="flex-1 min-w-0">
+                  <p className="font-display text-xl text-ink truncate">{event.title}</p>
+                  <a href={`/${event.slug}`} target="_blank" rel="noreferrer" className="text-sm text-maroon hover:underline underline-offset-4 truncate block">
+                    {url}
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => handleCopy(event.slug, event.id)}
+                    className={`btn-outline !px-4 !py-2.5 !text-[0.66rem] ${copied ? '!bg-maroon !text-ivory !border-maroon' : ''}`}
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? 'Copied' : 'Copy link'}
+                  </button>
+                  <button
+                    onClick={() => handleShare(event)}
+                    className="w-11 h-11 rounded-full flex items-center justify-center border border-sandal text-ink-soft hover:text-maroon hover:border-gold transition-colors cursor-pointer"
+                    aria-label={`Share ${event.title}`}
+                    title="Share"
+                  >
+                    <Share2 className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                  <button
+                    onClick={() => setQrEvent(event)}
+                    className="w-11 h-11 rounded-full flex items-center justify-center border border-sandal text-ink-soft hover:text-maroon hover:border-gold transition-colors cursor-pointer"
+                    aria-label={`QR code for ${event.title}`}
+                    title="QR code"
+                  >
+                    <QrCode className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                  <button
+                    onClick={() => setLinksEvent(event)}
+                    className="btn-royal !px-4 !py-2.5 !min-h-[2.75rem] !text-[0.66rem]"
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    Personal links
+                    {(event.config?.guestList?.length ?? 0) > 0 && (
+                      <span className="ml-0.5 rounded-full bg-gold-light/30 px-1.5 text-[0.62rem]">{event.config.guestList.length}</span>
+                    )}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      
-      {/* Promotion/Tips section */}
-      <div className="mt-12 bg-gradient-to-br from-indigo-600 to-indigo-900 rounded-[40px] p-10 text-white relative overflow-hidden shadow-2xl">
-        <div className="absolute top-[-20%] right-[-10%] w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-        <div className="relative z-10 flex flex-col md:flex-row items-center gap-10">
-          <div className="flex-1">
-            <h3 className="text-3xl font-black mb-4">Sharing is Caring</h3>
-            <p className="text-indigo-100 text-lg font-medium leading-relaxed max-w-xl">
-              Did you know you can share your links directly on WhatsApp, Instagram, and Facebook? 
-              Your guests will experience a seamless, premium transition with our custom digital envelopes.
-            </p>
+
+      {linksEvent && (
+        <PersonalLinksSheet
+          event={linksEvent}
+          onClose={() => setLinksEvent(null)}
+          onSaved={(updated) => {
+            setEvents((list) => list.map((e) => (e.id === updated.id ? { ...e, ...updated } : e)));
+            setLinksEvent((current) => (current ? { ...current, ...updated } : current));
+          }}
+        />
+      )}
+
+      {/* QR card: a sheet from the bottom on phones, a centred dialog on larger screens */}
+      {qrEvent && (
+        <Portal>
+          <div className="site fixed inset-0 z-[300] flex items-end sm:items-center justify-center sm:p-6 !bg-transparent" role="dialog" aria-modal="true" aria-label={`QR card for ${qrEvent.title}`}>
+            <div className="absolute inset-0 bg-night/75 backdrop-blur-sm" onClick={() => setQrEvent(null)} />
+            <div className="relative w-full sm:max-w-3xl max-h-[94dvh] overflow-y-auto overscroll-contain bg-ivory rounded-t-[28px] sm:rounded-[28px] shadow-2xl animate-rise">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-8 pt-4 pb-3 bg-ivory/95 backdrop-blur-md">
+                <span className="sm:hidden absolute left-1/2 top-2 -translate-x-1/2 w-10 h-1 rounded-full bg-sandal" aria-hidden="true" />
+                <div className="min-w-0 pt-2">
+                  <p className="eyebrow">QR invitation card</p>
+                  <h3 className="font-display text-2xl sm:text-3xl text-maroon-deep truncate">{qrEvent.title}</h3>
+                </div>
+                <button
+                  onClick={() => setQrEvent(null)}
+                  aria-label="Close"
+                  className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-ink-soft hover:text-maroon hover:bg-parchment transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="px-5 sm:px-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-8 grid sm:grid-cols-[minmax(0,300px)_1fr] gap-6 sm:gap-8 items-center">
+                <QrInvitationCard
+                  ref={cardRef}
+                  // Printed codes point straight at the invitation: no extra hop, and no dependence on the share page's address
+                  url={`${window.location.origin}/${qrEvent.slug}`}
+                  title={qrEvent.title}
+                  themeId={qrEvent.config?.theme?.id}
+                  eventType={qrEvent.event_type}
+                  className="w-[min(72vw,300px)] mx-auto"
+                />
+
+                <div>
+                  <p className="text-ink-soft font-light leading-relaxed">
+                    Styled after your invitation's theme. Print it on your physical cards, or send it on WhatsApp so guests can scan it from another screen.
+                  </p>
+                  <ul className="mt-5 space-y-2 text-sm text-ink-soft">
+                    <li className="flex gap-2"><span className="text-gold">✦</span> 1200 × 1800 px, sharp at 4 × 6 inches</li>
+                    <li className="flex gap-2"><span className="text-gold">✦</span> Opens <span className="text-maroon break-all">{window.location.host}/{qrEvent.slug}</span></li>
+                  </ul>
+                  <div className="mt-7 flex flex-col gap-3">
+                    <button onClick={() => downloadCard(qrEvent)} className="btn-royal w-full">
+                      <Download className="w-4 h-4" />
+                      Download card
+                    </button>
+                    {canShareFiles && (
+                      <button onClick={() => shareCard(qrEvent)} className="btn-outline w-full">
+                        <Share2 className="w-4 h-4" />
+                        Share card
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <button 
-            onClick={() => handleShare()}
-            className="px-8 py-4 bg-white text-indigo-600 rounded-2xl font-black shadow-xl hover:scale-105 transition-all flex items-center gap-2"
-          >
-            <Share2 className="w-5 h-5" />
-            Share Options
-          </button>
-        </div>
-      </div>
+        </Portal>
+      )}
 
       {toast && (
-        <div className="fixed bottom-10 right-10 z-[110] flex items-center gap-3 px-6 py-4 bg-emerald-600 text-white rounded-2xl shadow-2xl animate-in slide-in-from-right-10 duration-500">
-          <CheckCircle2 className="w-5 h-5" />
-          <span className="font-bold text-sm tracking-wide">{toast.message}</span>
-        </div>
+        <Portal>
+          <div role="status" className="fixed bottom-28 inset-x-4 md:bottom-8 md:left-auto md:right-8 z-[310] rounded-2xl px-6 py-4 bg-maroon-deep text-ivory border border-gold-light/40 shadow-2xl text-sm font-body">
+            {toast}
+          </div>
+        </Portal>
       )}
     </div>
   );

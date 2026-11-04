@@ -3,7 +3,7 @@ import { useState } from 'react';
 export default function RSVP() {
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     // Add form submission logic here (Web3Forms, Formspree, etc.)

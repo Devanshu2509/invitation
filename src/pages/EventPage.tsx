@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ThemeProvider } from '../core/ThemeProvider';
 import { EventRenderer } from '../core/EventRenderer';
 import { useBuilderStore } from '../store/useBuilderStore';
@@ -7,7 +7,8 @@ import { useAuthStore } from '../store/useAuthStore';
 import { Globe, Edit3 } from 'lucide-react';
 import api from '../services/api';
 import { Loading } from '../components/ui/Loading';
-import { THEME_DEFAULTS } from '../core/ThemeDefaults';
+import { healEventConfig } from '../core/ThemeDefaults';
+import { guestNameFromSearch } from '../core/guestLinks';
 
 /**
  * EventPage — The public-facing live invitation.
@@ -17,6 +18,9 @@ import { THEME_DEFAULTS } from '../core/ThemeDefaults';
  */
 export default function EventPage() {
   const { slug } = useParams();
+  // Personal links (?to=Sharma%20Parivar) greet the guest by name; shown only, never saved
+  const [searchParams] = useSearchParams();
+  const guestName = guestNameFromSearch(searchParams);
   const navigate = useNavigate();
   const { setMode, setConfig } = useBuilderStore();
   const { user, isAuthenticated } = useAuthStore();
@@ -42,18 +46,7 @@ export default function EventPage() {
           setIsOwner(true);
         }
 
-        // Robust Configuration Healing
-        let healedConfig = eventData.config;
-        if (!healedConfig || !healedConfig.blocks || healedConfig.blocks.length === 0) {
-          const themeId = healedConfig?.theme?.id || (eventData.event_type === 'reception' ? 'modern-minimal' : 'royal-indian');
-          healedConfig = {
-            ...THEME_DEFAULTS[themeId],
-            title: eventData.title || healedConfig?.title || 'Our Wedding',
-            slug: eventData.slug || slug
-          };
-        }
-
-        setConfig(healedConfig, eventData.id);
+        setConfig({ ...healEventConfig(eventData, slug), guestName: guestName || undefined }, eventData.id);
       } catch (err) {
         console.error('Event not found:', err);
         setError('We couldn\'t find that invitation. Please check the link and try again.');
@@ -63,7 +56,7 @@ export default function EventPage() {
     };
 
     if (slug) fetchEvent();
-  }, [slug, user, isAuthenticated, setConfig]);
+  }, [slug, guestName, user, isAuthenticated, setConfig]);
 
   if (loading) {
     return <Loading message="Entering the experience..." />;

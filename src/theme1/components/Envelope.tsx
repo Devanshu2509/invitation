@@ -101,7 +101,7 @@ export default function Envelope({ config = {}, props = {}, onOpen, onInitOpen, 
   return (
     <div
       ref={containerRef}
-      className={`${isBuilder ? 'relative h-[80vh] my-12 rounded-3xl shadow-2xl border-4 border-dashed border-indigo-200/50' : 'fixed inset-0'} z-[200] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_#FFFFFF_0%,_#FDF5F5_100%)] overflow-hidden ${isOpening && !isBuilder ? 'pointer-events-none' : ''}`}
+      className={`${isBuilder ? 'relative h-[80vh] my-12 rounded-3xl shadow-2xl border-4 border-dashed border-[#D4AF37]/40' : 'fixed inset-0'} z-[200] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,_#FFFFFF_0%,_#FDF5F5_100%)] overflow-hidden ${isOpening && !isBuilder ? 'pointer-events-none' : ''}`}
     >
       {/* Top Half */}
       <div
@@ -156,7 +156,7 @@ export default function Envelope({ config = {}, props = {}, onOpen, onInitOpen, 
           </defs>
         </svg>
         <span className="relative z-10 leading-tight group-hover:scale-105 transition-transform duration-300 text-center text-white/95 uppercase tracking-[0.2em] text-[10px] font-bold">
-          {buttonText.split(' ').map((word, i) => (
+          {buttonText.split(' ').map((word: string, i: number) => (
             <span key={i} className="block">{word}</span>
           ))}
         </span>

@@ -14,7 +14,7 @@ const RoyalAmpersand = () => (
   </svg>
 );
 
-export default function RoyalIntro({ config = {}, props = {} }: any) {
+export default function RoyalIntro({ config = {} }: any) {
   const sectionRef = useRef(null);
 
   const bride = config?.principals?.find((p: any) => p.role === 'bride') || { firstName: 'Bride', lastName: '', bio: 'D/o Mr. & Mrs. Sharma', image: '' };

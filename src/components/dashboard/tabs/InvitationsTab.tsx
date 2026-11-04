@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Calendar, Settings2, Link as LinkIcon, Loader2, Heart, Gift, PartyPopper, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Plus, Search, Trash2, ExternalLink, PenLine, Users } from 'lucide-react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useBuilderStore } from '../../../store/useBuilderStore';
 import api from '../../../services/api';
 import CreationWizard from './CreationWizard';
 import { ConfirmationModal } from '../../ui/ConfirmationModal';
-import { Loading } from '../../ui/Loading';
+import { Mandala } from '../../ui/Ornaments';
 import { THEME_DEFAULTS } from '../../../core/ThemeDefaults';
+import { THEME_CATALOG, OCCASIONS } from '../../../core/themeCatalog';
 
 interface Event {
   id: string;
@@ -18,27 +19,26 @@ interface Event {
   config: any;
 }
 
-const CATEGORY_MAP: Record<string, any> = {
-  wedding: { icon: Heart, color: 'bg-rose-50 text-rose-600' },
-  birthday: { icon: Gift, color: 'bg-indigo-50 text-indigo-600' },
-  reception: { icon: PartyPopper, color: 'bg-amber-50 text-amber-600' },
-};
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export default function InvitationsTab({ initialWizardData, onWizardClose }: { initialWizardData?: any, onWizardClose?: () => void }) {
+export default function InvitationsTab() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { setConfig } = useBuilderStore();
-  
+
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showWizard, setShowWizard] = useState(!!initialWizardData);
-  
-  // Close wizard helper
-  const handleCancelWizard = () => {
-    setShowWizard(false);
-    onWizardClose?.();
-  };
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // ?new=1 opens the wizard; ?theme=<id> starts it with that design picked
+  const showWizard = searchParams.has('new');
+  const initialThemeId = searchParams.get('theme') || undefined;
+
+  const openWizard = () => navigate('/dashboard/invitations?new=1');
+  const handleCancelWizard = () => navigate('/dashboard/invitations', { replace: true });
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -63,7 +63,7 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
 
   const handleDelete = async () => {
     if (!confirmDeleteId) return;
-    
+
     setDeletingId(confirmDeleteId);
     try {
       await api.delete(`/api/events/${confirmDeleteId}`);
@@ -79,7 +79,7 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
   const handleCreateComplete = async (data: { title: string; slug: string; category: string; theme: string }) => {
     try {
       const themeDefaults = THEME_DEFAULTS[data.theme] || THEME_DEFAULTS['royal-indian'];
-      
+
       const fullConfig = {
         ...themeDefaults,
         title: data.title,
@@ -97,137 +97,121 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
         event_type: data.category,
         config: fullConfig
       });
-      setShowWizard(false);
-      fetchEvents();
       handleConfigure(response.data);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to create event:', err);
-      alert('Failed to create event. Make sure the slug is unique.');
+      alert(err?.response?.data?.detail || 'Failed to create event. Make sure the slug is unique.');
     }
   };
 
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredEvents = events.filter(e => 
-    e.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  const filteredEvents = events.filter(e =>
+    e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     e.slug.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (showWizard) {
     return (
-      <CreationWizard 
-        onCancel={handleCancelWizard} 
-        onCreate={handleCreateComplete} 
-        initialStep={initialWizardData?.step}
-        initialThemeId={initialWizardData?.themeId}
+      <CreationWizard
+        onCancel={handleCancelWizard}
+        onCreate={handleCreateComplete}
+        initialStep={initialThemeId ? 3 : 1}
+        initialThemeId={initialThemeId}
       />
     );
   }
 
-  if (loading && events.length === 0) {
-    return (
-      <div className="relative py-40 flex items-center justify-center">
-        <Loading message="Fetching your premium collection..." fullScreen={false} />
-      </div>
-    );
-  }
-
   return (
-    <div className="animate-in fade-in duration-300">
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-4">
+    <div className="animate-rise">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
-          <h2 className="text-3xl font-black text-slate-900">Your Invitations</h2>
-          <p className="text-slate-500 mt-1 font-medium text-lg">Manage and grow your digital events.</p>
+          <p className="eyebrow">Your collection</p>
+          <h2 className="display-md text-maroon-deep mt-2">Invitations</h2>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-               <LinkIcon className="w-4 h-4" />
-            </span>
-            <input 
-              type="text" 
-              placeholder="Search invitations..."
+        <div className="flex gap-3">
+          <div className="relative flex-1 lg:flex-none">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-soft/60 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search invitations"
+              aria-label="Search invitations"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-11 pr-6 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-200 outline-none transition-all w-full sm:w-64"
+              className="field !rounded-full pl-11 lg:w-72"
             />
           </div>
-          <button 
-            onClick={() => setShowWizard(true)}
-            className="flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl hover:bg-indigo-600 transition-all shadow-xl shadow-slate-200 font-black group"
-          >
-            <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-            New Event
+          <button onClick={openWizard} className="hidden md:inline-flex btn-royal">
+            <Plus className="w-4 h-4" />
+            New
           </button>
         </div>
       </div>
 
-      {filteredEvents.length === 0 ? (
-        <div className="bg-white rounded-[40px] border border-slate-50 p-20 text-center flex flex-col items-center shadow-sm">
-          <div className="w-32 h-32 bg-indigo-50 rounded-[40px] flex items-center justify-center mb-8 rotate-3">
-            <Calendar className="w-16 h-16 text-indigo-500 -rotate-3" />
-          </div>
-          <h3 className="text-3xl font-black text-slate-900 mb-4">{searchTerm ? 'No results found' : 'Empty Gallery'}</h3>
-          <p className="text-slate-500 max-w-md mx-auto mb-10 text-xl leading-relaxed">
-            {searchTerm ? `We couldn't find any invitations matching "${searchTerm}"` : 'Ready to wow your guests? Start by creating your first premium digital invitation.'}
+      {loading && events.length === 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-8">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-52 rounded-[22px] bg-[linear-gradient(110deg,#F4EAD7_30%,#FBF6EC_50%,#F4EAD7_70%)] bg-[length:200%_100%] animate-[shimmer_1.6s_linear_infinite]" />
+          ))}
+        </div>
+      ) : filteredEvents.length === 0 ? (
+        <div className="panel frame-gold mt-8 px-6 py-14 text-center">
+          <Mandala className="w-24 h-24 mx-auto text-gold/60 animate-slow-spin" />
+          <h3 className="font-display text-3xl text-maroon mt-6">{searchTerm ? 'Nothing found' : 'No invitations yet'}</h3>
+          <p className="text-ink-soft font-light max-w-md mx-auto mt-3">
+            {searchTerm ? `No invitation matches "${searchTerm}".` : 'Begin with a design you love. You can change every word, colour and photograph afterwards.'}
           </p>
           {!searchTerm && (
-            <button 
-              onClick={() => setShowWizard(true)}
-              className="flex items-center gap-3 px-10 py-5 bg-indigo-600 text-white rounded-[24px] hover:bg-indigo-700 transition-all font-black shadow-2xl shadow-indigo-100 text-lg"
-            >
-              Get Started
+            <button onClick={openWizard} className="btn-royal mt-8">
+              <Plus className="w-4 h-4" />
+              Create your first invitation
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-8">
           {filteredEvents.map((event) => {
-            const catInfo = CATEGORY_MAP[event.event_type] || { icon: Heart, color: 'bg-slate-100 text-slate-600' };
-            const Icon = catInfo.icon;
-            
+            const occasion = OCCASIONS.find((o) => o.id === event.event_type);
+            const theme = THEME_CATALOG.find((t) => t.id === event.config?.theme?.id);
+
             return (
-              <div key={event.id} className="group bg-white rounded-[40px] border border-slate-50 shadow-sm p-8 flex flex-col hover:shadow-2xl hover:-translate-y-2 transition-all duration-500">
-                <div className="flex items-start justify-between mb-8">
-                  <div className={`w-16 h-16 rounded-[24px] flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-500 ${catInfo.color}`}>
-                    <Icon className="w-8 h-8" />
+              <article key={event.id} className="panel overflow-hidden flex flex-col transition-shadow hover:shadow-[0_20px_40px_-20px_rgba(62,10,18,0.35)]">
+                {/* Royal band with the occasion */}
+                <div className="relative bg-royal-night text-ivory px-5 py-4 flex items-center justify-between overflow-hidden">
+                  <Mandala className="absolute -right-8 -top-8 w-28 h-28 text-gold-light/15" />
+                  <div className="relative">
+                    <p className="font-deva text-gold-light text-lg leading-tight">{occasion?.deva || event.event_type}</p>
+                    <p className="text-[0.6rem] tracking-[0.2em] uppercase text-ivory/55 mt-0.5">{theme?.name || occasion?.label}</p>
                   </div>
-                  <div className="flex flex-col items-end">
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setConfirmDeleteId(event.id);
-                      }}
-                      disabled={deletingId === event.id}
-                      className="text-slate-300 hover:text-rose-500 transition-colors p-2 mb-1"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </button>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">{event.event_type}</span>
-                  </div>
-                </div>
-                
-                <h3 className="text-2xl font-black text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">{event.title}</h3>
-                <p className="text-slate-400 mb-10 flex-1 font-mono font-bold text-sm tracking-tight opacity-60">
-                  /{event.slug}
-                </p>
-                
-                <div className="flex gap-4">
-                  <button 
-                    onClick={() => handleConfigure(event)}
-                    className="flex-1 flex items-center justify-center gap-3 py-4 bg-slate-900 text-white rounded-[24px] font-black hover:bg-indigo-600 transition-all text-sm shadow-lg"
+                  <button
+                    onClick={() => setConfirmDeleteId(event.id)}
+                    disabled={deletingId === event.id}
+                    aria-label={`Delete ${event.title}`}
+                    className="relative w-10 h-10 -mr-2 rounded-full flex items-center justify-center text-ivory/50 hover:text-ivory hover:bg-white/10 transition-colors cursor-pointer"
                   >
-                    <Settings2 className="w-5 h-5" />
-                    Configure
-                  </button>
-                  <button 
-                    onClick={() => window.open(`/${event.slug}`, '_blank')}
-                    className="flex items-center justify-center w-14 h-14 bg-white border-2 border-slate-50 text-slate-400 rounded-[24px] hover:text-indigo-600 hover:border-indigo-100 hover:bg-indigo-50 transition-all shadow-sm"
-                  >
-                    <LinkIcon className="w-6 h-6" />
+                    <Trash2 className="w-4 h-4" strokeWidth={1.6} />
                   </button>
                 </div>
-              </div>
+
+                <div className="px-5 pt-5 pb-5 flex-1">
+                  <h3 className="font-display text-[1.65rem] leading-tight text-ink">{event.title}</h3>
+                  <p className="text-sm text-maroon mt-1.5 truncate">{window.location.host}/{event.slug}</p>
+                  <p className="text-xs text-ink-soft/80 mt-3">Created {formatDate(event.created_at)}</p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 px-4 pb-4">
+                  <button onClick={() => handleConfigure(event)} className="btn-royal !min-h-[2.75rem] !px-3 !text-[0.68rem]">
+                    <PenLine className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <a href={`/${event.slug}`} target="_blank" rel="noreferrer" className="btn-outline !min-h-[2.75rem] !px-3 !text-[0.68rem]">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    View
+                  </a>
+                  <Link to={`/dashboard/guests?event=${event.id}`} className="btn-outline !min-h-[2.75rem] !px-3 !text-[0.68rem]">
+                    <Users className="w-3.5 h-3.5" />
+                    Guests
+                  </Link>
+                </div>
+              </article>
             );
           })}
         </div>
@@ -236,10 +220,10 @@ export default function InvitationsTab({ initialWizardData, onWizardClose }: { i
         isOpen={!!confirmDeleteId}
         onClose={() => setConfirmDeleteId(null)}
         onConfirm={handleDelete}
-        title="Delete Invitation?"
-        message="This will permanently delete this event and its unique slug. This action cannot be undone."
-        confirmText="Delete Event"
-        cancelText="Keep Event"
+        title="Delete this invitation?"
+        message="This takes the invitation offline and removes it from your dashboard. Guests will no longer be able to open its link. The link stays reserved and can't be reused for a new event."
+        confirmText="Delete"
+        cancelText="Keep it"
         isLoading={!!deletingId}
       />
     </div>

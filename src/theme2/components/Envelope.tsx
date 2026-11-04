@@ -9,8 +9,6 @@ export default function Envelope({ config = {}, props = {}, onOpen, ...other }: 
   const sealRef = useRef(null);
   const [isOpening, setIsOpening] = useState(false);
 
-  // Backward compatibility
-  const legacyData = (other as any).data || {};
   const subtitle = props.subtitle || "The Wedding Reception Of";
 
   const { contextSafe } = useGSAP({ scope: containerRef });

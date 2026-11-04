@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Upright:wght@300;400;500;600;700&family=Koulen&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-cormorant: "Cormorant Upright", serif;
   --font-koulen: "Koulen", sans-serif;
-  
+
   --color-brand-primary: var(--theme-primary);
   --color-brand-secondary: var(--theme-secondary);
   --color-brand-background: var(--theme-background);
@@ -15,9 +14,363 @@
   --font-brand-heading: var(--theme-font-heading);
   --font-brand-body: var(--theme-font-body);
   --font-brand-accent: var(--theme-font-accent);
+
+  /* Aamantran site palette (marketing site, auth and dashboard) */
+  --color-ivory: #FBF6EC;
+  --color-parchment: #F4EAD7;
+  --color-sandal: #E6D3B0;
+  --color-maroon: #7A1424;
+  --color-kumkum: #9B1B30;
+  --color-maroon-deep: #3E0A12;
+  --color-night: #16050A;
+  --color-gold: #B0832B;
+  --color-gold-light: #D9B76A;
+  --color-gold-pale: #F3DFA8;
+  --color-ink: #2B1810;
+  --color-ink-soft: #6E5646;
+
+  --font-display: "Cormorant Garamond", "Cormorant Upright", serif;
+  --font-body: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-deva: "Tiro Devanagari Hindi", serif;
 }
 
 @keyframes scroll-down {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(200%); }
+}
+
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* ---------- Aamantran site components ---------- */
+@layer components {
+
+.site {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site ::selection {
+  background: var(--color-maroon);
+  color: var(--color-ivory);
+}
+
+/* Fluid serif display sizes, from phone to desktop */
+.display-xl {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.4rem, 13vw, 7rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.6rem, 8.5vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.display-md {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(100deg, #A97A25 0%, #F3DFA8 25%, #C9973D 50%, #F3DFA8 75%, #A97A25 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* Rounded label with a small diya-like dot, used above section headings */
+.pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.pill-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-gold-light);
+  box-shadow: 0 0 10px 2px rgb(217 183 106 / 0.7);
+}
+
+/* Buttons: pill shaped, at least 48px tall for comfortable tapping */
+.btn-gold,
+.btn-royal,
+.btn-outline,
+.btn-ghost-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.btn-gold:active, .btn-royal:active, .btn-outline:active, .btn-ghost-light:active { transform: scale(0.97); }
+.btn-gold:disabled, .btn-royal:disabled, .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-gold {
+  color: var(--color-night);
+  background: linear-gradient(135deg, #F3DFA8 0%, #D4A853 45%, #B88A2F 100%);
+  box-shadow: 0 10px 30px -10px rgb(217 168 83 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.btn-gold:hover { box-shadow: 0 14px 36px -10px rgb(217 168 83 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.6); }
+
+.btn-royal {
+  color: var(--color-ivory);
+  background: linear-gradient(135deg, var(--color-kumkum) 0%, var(--color-maroon) 55%, var(--color-maroon-deep) 100%);
+  box-shadow: 0 10px 28px -12px rgb(122 20 36 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.15);
+}
+.btn-royal:hover { box-shadow: 0 14px 34px -12px rgb(122 20 36 / 0.95), inset 0 1px 0 rgb(255 255 255 / 0.2); }
+
+.btn-outline {
+  color: var(--color-maroon);
+  border: 1px solid rgb(176 131 43 / 0.6);
+  background: transparent;
+}
+.btn-outline:hover { background: var(--color-maroon); border-color: var(--color-maroon); color: var(--color-ivory); }
+
+.btn-ghost-light {
+  color: var(--color-ivory);
+  border: 1px solid rgb(243 223 168 / 0.35);
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost-light:hover { border-color: var(--color-gold-light); background: rgb(255 255 255 / 0.08); }
+
+.link-royal {
+  color: var(--color-maroon);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold-light);
+  text-underline-offset: 5px;
+}
+.link-royal:hover { color: var(--color-kumkum); text-decoration-color: var(--color-maroon); }
+
+.field-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* 16px text keeps iOS Safari from zooming in when a field is focused */
+.field {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.8rem 1.1rem;
+  background: #FFFDF8;
+  border: 1px solid var(--color-sandal);
+  border-radius: 14px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field::placeholder { color: #B5A08A; }
+.field:focus { outline: none; border-color: var(--color-gold); box-shadow: 0 0 0 4px rgb(176 131 43 / 0.14); }
+
+.panel {
+  background: #FFFCF5;
+  border: 1px solid var(--color-sandal);
+  border-radius: 22px;
+}
+
+/* Inner gold hairline, used for framed panels */
+.frame-gold {
+  position: relative;
+}
+.frame-gold::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(176 131 43 / 0.3);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+/* Deep maroon night surface with a soft glow, for heroes and feature panels */
+.bg-royal-night {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 70% 20%, rgb(155 27 48 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, rgb(122 20 36 / 0.5), transparent 70%),
+    linear-gradient(180deg, #1E060C 0%, #16050A 100%);
+}
+
+/* Jaali (lattice) pattern for deep maroon surfaces */
+.bg-jaali {
+  background-color: var(--color-maroon-deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D9B76A' stroke-opacity='0.13' stroke-width='1'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3Cpath d='M28 19 Q34 28 28 37 Q22 28 28 19 Z'/%3E%3Cpath d='M19 28 Q28 34 37 28 Q28 22 19 28 Z'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3Ccircle cx='56' cy='0' r='5'/%3E%3Ccircle cx='0' cy='56' r='5'/%3E%3Ccircle cx='56' cy='56' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Faint jaali overlay that can sit on any dark surface */
+.jaali-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D9B76A' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M28 4 L52 28 L28 52 L4 28 Z'/%3E%3Ccircle cx='28' cy='28' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Horizontal swipe rows on phones */
+.snap-row {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: center; flex-shrink: 0; }
+
+}
+
+/* ---------- Motion ---------- */
+
+.animate-slow-spin { animation: slow-spin 120s linear infinite; }
+.animate-rise { animation: rise-in 0.9s cubic-bezier(.2,.7,.2,1) both; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; }
+
+/* Scroll reveal: elements start hidden and settle in when they enter the viewport */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gold curtain that wipes across media as it is revealed */
+[data-wipe] { position: relative; }
+[data-wipe]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(135deg, #F3DFA8, #C9973D);
+  transform: scaleX(1);
+  transform-origin: right center;
+  transition: transform 1s cubic-bezier(.7,0,.2,1);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 150ms);
+  pointer-events: none;
+}
+[data-wipe][data-shown="true"]::before { transform: scaleX(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-spin, .animate-rise, .animate-float, .animate-marquee, .text-gold-gradient { animation: none; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-wipe]::before { display: none; }
+}
+
+/* ---------- Royal Indian invitation theme ---------- */
+/* Built from the theme's colour variables, so colours chosen in the editor carry through */
+
+.royal-night {
+  background-color: color-mix(in srgb, var(--theme-primary) 30%, #0b0204);
+  background-image:
+    radial-gradient(ellipse 110% 65% at 50% 0%, color-mix(in srgb, var(--theme-primary) 90%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 110%, color-mix(in srgb, var(--theme-primary) 60%, transparent), transparent 70%);
+}
+
+.royal-jaali {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M24 3 L45 24 L24 45 L3 24 Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 17 Q29 24 24 31 Q19 24 24 17 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.royal-paper {
+  background-color: var(--theme-background);
+  background-image:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--theme-secondary) 10%, transparent), transparent 55%);
+}
+
+@keyframes royal-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(212 175 55 / 0.55); }
+  50% { box-shadow: 0 0 0 14px rgb(212 175 55 / 0); }
+}
+
+@keyframes royal-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* Regional background patterns for the shared royal sections (see src/theme5/skins.ts) */
+
+/* Kolam: a dot grid joined by looping lines, drawn at South Indian doorsteps */
+.pattern-kolam {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23F3DFA8' stroke-opacity='0.16' stroke-width='1.2'%3E%3Cpath d='M22 6 C30 6 38 14 38 22 C38 30 30 38 22 38 C14 38 6 30 6 22 C6 14 14 6 22 6 Z'/%3E%3Cpath d='M22 14 L30 22 L22 30 L14 22 Z'/%3E%3C/g%3E%3Cg fill='%23F3DFA8' fill-opacity='0.22'%3E%3Ccircle cx='22' cy='22' r='1.6'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='44' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='44' r='1.6'/%3E%3Ccircle cx='44' cy='44' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Alpana: white rice-paste swirls and petals of Bengali floors */
+.pattern-alpana {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.16' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M32 14 C38 22 38 28 32 32 C26 28 26 22 32 14 Z'/%3E%3Cpath d='M32 50 C26 42 26 36 32 32 C38 36 38 42 32 50 Z'/%3E%3Cpath d='M14 32 C22 26 28 26 32 32 C28 38 22 38 14 32 Z'/%3E%3Cpath d='M50 32 C42 38 36 38 32 32 C36 26 42 26 50 32 Z'/%3E%3Cpath d='M4 4 C10 4 12 10 8 12 C5 13 4 10 6 9'/%3E%3Cpath d='M60 60 C54 60 52 54 56 52 C59 51 60 54 58 55'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Phulkari: bright embroidered diamonds of Punjabi shawls */
+.pattern-phulkari {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 10 L31 24 L24 38 L17 24 Z' fill='%23F2A900' fill-opacity='0.16'/%3E%3Cpath d='M24 17 L27.5 24 L24 31 L20.5 24 Z' fill='%23FF7A3D' fill-opacity='0.22'/%3E%3Cpath d='M0 0 L5 5 L0 10 Z M48 0 L43 5 L48 10 Z M0 48 L5 43 L0 38 Z M48 48 L43 43 L48 38 Z' fill='%23F7C948' fill-opacity='0.18'/%3E%3C/svg%3E");
 }

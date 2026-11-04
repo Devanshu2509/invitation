@@ -1,8 +1,9 @@
-export type BlockType = 'hero' | 'countdown' | 'events' | 'story' | 'gallery' | 'rsvp' | 'intro';
+export type BlockType = 'envelope' | 'hero' | 'countdown' | 'events' | 'story' | 'gallery' | 'rsvp' | 'intro' | 'music';
 
 export interface BaseBlock {
   id: string;
   type: BlockType;
+  props: Record<string, any>;
   // generic styles that any block can override
   styles?: {
     backgroundColor?: string;
@@ -77,7 +78,7 @@ export interface Principal {
   role: 'bride' | 'groom' | 'host' | string;
   firstName: string;
   lastName: string;
-  imageUrl?: string;
+  image?: string;
   bio?: string;
 }
 
@@ -101,7 +102,7 @@ export interface ThemeSettings {
 }
 
 export interface DynamicEventConfig {
-  id: string;
+  id?: string;
   slug: string; // url slug for the event
   title: string;
   seo?: {

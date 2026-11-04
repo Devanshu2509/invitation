@@ -1,7 +1,7 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import gsap from 'gsap';
 import { useBuilderSafeGSAP } from '../../core/useBuilderSafeGSAP';
-import { MapPin, Clock } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 
 export default function Events({ props }: any) {
   const containerRef = useRef(null);
